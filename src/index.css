@@ -1,0 +1,219 @@
+﻿@import "tailwindcss";
+
+:root,
+[data-theme="pastel"],
+[data-theme="breeze"] {
+  /* InteractUp Ã— Vela Warm Editorial System */
+  --bg-main: #FAF8F4;
+  --bg-cream: #FBF6EF;
+  --bg-sidebar: #FAF8F4;
+  --bg-surface: #FFFFFF;
+  --bg-secondary: #F2EFE8;
+  --bg-glass: rgba(250, 248, 244, 0.88);
+  --bg-glass-strong: rgba(255, 255, 255, 0.96);
+
+  /* Controlled Brand Accents */
+  --accent-primary: #7957E8;
+  --accent-lavender: #E9E0FF;
+  --accent-peach: #F4D5C2;
+  --accent-lime: #D5F078;
+  --accent-sage: #DCE8D5;
+  --accent-purple: #7957E8;
+  --accent-pink: #C564C4;
+  --accent-mint: #3FB874;
+
+  /* Ink & Borders */
+  --text-primary: #171815;
+  --text-ink: #0D0D0C;
+  --text-secondary: #77766F;
+  --border-subtle: rgba(23, 24, 21, 0.10);
+  --border-strong: rgba(23, 24, 21, 0.18);
+  --border-active: rgba(23, 24, 21, 0.36);
+
+  /* Subtle Editorial Elevation */
+  --shadow-soft: 0 2px 10px rgba(23, 24, 21, 0.04);
+  --shadow-hover: 0 12px 32px rgba(23, 24, 21, 0.08);
+  --shadow-glow-cta: 0 8px 24px rgba(121, 87, 232, 0.22);
+
+  --ease-fluid: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@layer base {
+  html,
+  body {
+    background-color: #FAF8F4;
+    color: #77766F;
+    font-family: "Inter", system-ui, -apple-system, sans-serif;
+    line-height: 1.55;
+    scroll-behavior: smooth;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    overflow-x: hidden;
+  }
+
+  h1, h2, h3, h4, .font-display {
+    font-family: "Inter Tight", "Inter", system-ui, sans-serif;
+    font-weight: 500;
+    letter-spacing: -0.028em;
+    color: #171815;
+  }
+
+  p {
+    line-height: 1.6;
+  }
+
+  .font-mono-tech {
+    font-family: "JetBrains Mono", monospace;
+  }
+}
+
+/* Custom Cursor on Desktop Fine Pointers Only */
+@media (hover: hover) and (pointer: fine) {
+  html.custom-cursor-active,
+  html.custom-cursor-active * {
+    cursor: none !important;
+  }
+}
+
+.pastel-canvas-bg {
+  background-color: #FAF8F4;
+}
+
+.glass-panel {
+  background: rgba(250, 248, 244, 0.88);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(23, 24, 21, 0.10);
+  box-shadow: 0 2px 10px rgba(23, 24, 21, 0.04);
+  transition: all 260ms var(--ease-fluid);
+}
+
+.surface-card {
+  background: #FFFFFF;
+  border: 1px solid rgba(23, 24, 21, 0.10);
+  border-radius: 20px;
+  box-shadow: 0 2px 8px rgba(23, 24, 21, 0.03);
+  transition: transform 280ms var(--ease-fluid),
+    box-shadow 280ms var(--ease-fluid),
+    border-color 280ms var(--ease-fluid);
+}
+
+.surface-card:hover {
+  transform: translateY(-3px);
+  border-color: rgba(23, 24, 21, 0.20);
+  box-shadow: 0 12px 28px rgba(23, 24, 21, 0.06);
+}
+
+.gradient-stat-text {
+  color: #171815;
+}
+
+/* Vela-inspired SVG Fractal Noise Grain */
+.vela-grain {
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+  opacity: 0.16;
+  mix-blend-mode: multiply;
+  pointer-events: none;
+}
+
+/* Vela Icon Tint Technique */
+.vela-icon-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.02em;
+  height: 1.02em;
+  isolation: isolate;
+  flex-shrink: 0;
+}
+
+.vela-icon-wrap img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  filter: grayscale(1) brightness(1.1) contrast(1.08);
+  display: block;
+}
+
+.vela-icon-tint {
+  position: absolute;
+  inset: 0;
+  mix-blend-mode: color;
+  -webkit-mask-position: center;
+  mask-position: center;
+  -webkit-mask-size: contain;
+  mask-size: contain;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  pointer-events: none;
+}
+
+/* Clean warm-ink scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(23, 24, 21, 0.16);
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(23, 24, 21, 0.32);
+}
+
+/* Skeleton shimmer */
+@keyframes pastel-shimmer {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+.skeleton-shimmer {
+  background: linear-gradient(90deg, #F2EFE8 25%, #FAF8F4 50%, #E9E0FF 75%);
+  background-size: 200% 100%;
+  animation: pastel-shimmer 2s infinite linear;
+}
+
+@keyframes orbit-spin {
+  0% {
+    transform: rotateX(62deg) rotateY(18deg) rotateZ(0deg);
+  }
+  100% {
+    transform: rotateX(62deg) rotateY(18deg) rotateZ(360deg);
+  }
+}
+
+@keyframes orbit-spin-reverse {
+  0% {
+    transform: rotateX(-55deg) rotateY(32deg) rotateZ(360deg);
+  }
+  100% {
+    transform: rotateX(-55deg) rotateY(32deg) rotateZ(0deg);
+  }
+}
+
+.css-orbit-ring {
+  animation: orbit-spin 14s linear infinite;
+}
+
+.css-orbit-ring-reverse {
+  animation: orbit-spin-reverse 18s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skeleton-shimmer,
+  .css-orbit-ring,
+  .css-orbit-ring-reverse {
+    animation: none !important;
+  }
+}
