@@ -444,6 +444,7 @@ export const CrackOpenIntro: React.FC<CrackOpenIntroProps> = ({ onReady }) => {
       // Ignore storage errors
     }
     setActive(false);
+    window.dispatchEvent(new Event('interactup:intro-ready'));
     onReady?.();
   }, [onReady]);
 

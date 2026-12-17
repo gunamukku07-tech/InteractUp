@@ -85,6 +85,7 @@ const AppShell: React.FC = () => {
       const intro =
         SECTION_INTROS[dest.id as SectionIntroVisualId] ??
         SECTION_INTROS['home-lounge'];
+      document.documentElement.dataset.sectionIntro = '1';
       setActiveIntro(intro);
     }
     playSound('pageChange');
@@ -134,7 +135,6 @@ const AppShell: React.FC = () => {
         >
           <ScrollProgressBar containerRef={mainRef} />
           <TopBar
-            onOpenSearch={() => setSearchOpen(true)}
             onOpenLogin={() => setLoginOpen(true)}
             teamName={teamName}
           />
@@ -185,7 +185,11 @@ const AppShell: React.FC = () => {
               surfaceGradient={activeIntro.surfaceGradient}
               accentColor={activeIntro.accentColor}
               pillBg={activeIntro.pillBg}
-              onComplete={() => setActiveIntro(null)}
+              onComplete={() => {
+                document.documentElement.dataset.sectionIntro = '0';
+                setActiveIntro(null);
+                window.dispatchEvent(new Event('interactup:section-revealed'));
+              }}
             />
           </Suspense>
         )}

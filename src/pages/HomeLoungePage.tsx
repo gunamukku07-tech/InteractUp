@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { Suspense, lazy, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { motion, useReducedMotion } from 'framer-motion';
 import {
@@ -21,6 +21,12 @@ import { AnimatedActionIcon } from '../components/icons/AnimatedActionIcon';
 import { AnimatedCounter } from '../components/motion/AnimatedCounter';
 import { ScrollReveal } from '../components/motion/ScrollReveal';
 import { useBookReader } from '../components/book/BookReaderProvider';
+
+const HomeLoungeEcosystemSections = lazy(() =>
+  import('../components/HomeLoungeEcosystemSections').then((m) => ({
+    default: m.HomeLoungeEcosystemSections,
+  }))
+);
 
 interface HeroSlot {
   word: string;
@@ -791,8 +797,27 @@ export const HomeLoungePage: React.FC = () => {
                 </p>
               </div>
 
-              <div className="rounded-2xl border border-[rgba(23,24,21,0.08)] bg-[#F2EFE8]/60 p-2">
+              <div
+                role="button"
+                tabIndex={0}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  openBook('home-lounge', featured, e.currentTarget);
+                }}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    openBook('home-lounge', featured, e.currentTarget);
+                  }
+                }}
+                aria-label={`Open ${featured.title} journal book`}
+                className="relative cursor-pointer rounded-2xl border border-[rgba(23,24,21,0.08)] bg-[#F2EFE8]/60 p-2 transition-colors hover:border-[#6D4AFF]/40"
+              >
                 <ThreeSceneVisual variant="home-lounge" className="h-44 w-full" />
+                <span className="pointer-events-none absolute bottom-3 right-3 rounded-full border border-[rgba(23,24,21,0.12)] bg-white/90 px-2.5 py-0.5 font-mono-tech text-[10px] font-semibold text-[#171815] shadow-xs">
+                  Click to Open Book →
+                </span>
               </div>
 
               <div className="flex items-center justify-between border-t border-[rgba(23,24,21,0.08)] pt-4">
@@ -1035,6 +1060,13 @@ export const HomeLoungePage: React.FC = () => {
           </div>
         </ScrollReveal>
       </section>
+
+      {/* ================================================================
+          4A. ACTIVE COMPETITIONS, WORK PROMISE, LIVE PROJECTS & ECOSYSTEM
+         ================================================================ */}
+      <Suspense fallback={null}>
+        <HomeLoungeEcosystemSections />
+      </Suspense>
 
       {/* ================================================================
           4B. CENTRALIZED APPLICATION PORTAL

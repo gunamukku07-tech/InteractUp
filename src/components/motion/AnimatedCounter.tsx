@@ -1,41 +1,93 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useInView, useReducedMotion } from 'framer-motion';
 
 interface AnimatedCounterProps {
   value: string;
 }
 
+const INTRO_SESSION_KEY = 'interactup_crack_intro_seen';
+
+function isIntroCleared(): boolean {
+  try {
+    return window.sessionStorage.getItem(INTRO_SESSION_KEY) === '1';
+  } catch {
+    return true;
+  }
+}
+
+function isSectionIntroActive(): boolean {
+  try {
+    return document.documentElement.dataset.sectionIntro === '1';
+  } catch {
+    return false;
+  }
+}
+
 export const AnimatedCounter: React.FC<AnimatedCounterProps> = ({ value }) => {
   const ref = useRef<HTMLSpanElement | null>(null);
-  const inView = useInView(ref, { once: true, amount: 0.4 });
-  const prefersReducedMotion = useReducedMotion();
-  const [display, setDisplay] = useState(value);
+  const inView = useInView(ref, { once: true, amount: 0.2 });
+  const prefersReducedMotion = Boolean(useReducedMotion());
 
-  useEffect(() => {
-    if (!inView || prefersReducedMotion) {
-      setDisplay(value);
-      return;
-    }
-
+  const parsed = useMemo(() => {
     const match = value.match(/^([^\d]*)([\d,.]+)(.*)$/);
-    if (!match) {
-      setDisplay(value);
-      return;
-    }
-
+    if (!match) return null;
     const prefix = match[1] ?? '';
     const numStr = match[2] ?? '0';
     const suffix = match[3] ?? '';
     const hasComma = numStr.includes(',');
     const target = parseFloat(numStr.replace(/,/g, ''));
     const isFloat = numStr.includes('.');
+    if (!Number.isFinite(target)) return null;
+    return { prefix, suffix, hasComma, target, isFloat };
+  }, [value]);
 
-    if (!Number.isFinite(target)) {
+  const startText =
+    !prefersReducedMotion && parsed && !parsed.isFloat && parsed.target >= 1
+      ? `${parsed.prefix}1${parsed.suffix}`
+      : value;
+
+  const [display, setDisplay] = useState(startText);
+  const [introReady, setIntroReady] = useState<boolean>(() => isIntroCleared());
+  const [sectionReady, setSectionReady] = useState<boolean>(
+    () => !isSectionIntroActive()
+  );
+
+  useEffect(() => {
+    if (introReady) return;
+    const onIntroReady = () => setIntroReady(true);
+    window.addEventListener('interactup:intro-ready', onIntroReady);
+    if (isIntroCleared()) setIntroReady(true);
+    return () => {
+      window.removeEventListener('interactup:intro-ready', onIntroReady);
+    };
+  }, [introReady]);
+
+  useEffect(() => {
+    const syncSection = () => setSectionReady(!isSectionIntroActive());
+    const onRevealed = () => setSectionReady(true);
+    // Re-check one tick after mount in case route transition just activated SectionIntroOverlay
+    const tid = window.setTimeout(syncSection, 0);
+    window.addEventListener('interactup:section-revealed', onRevealed);
+    return () => {
+      window.clearTimeout(tid);
+      window.removeEventListener('interactup:section-revealed', onRevealed);
+    };
+  }, [value]);
+
+  useEffect(() => {
+    if (prefersReducedMotion || !parsed) {
       setDisplay(value);
       return;
     }
 
-    const duration = 820;
+    if (!inView || !introReady || !sectionReady) {
+      setDisplay(startText);
+      return;
+    }
+
+    const { prefix, suffix, hasComma, target, isFloat } = parsed;
+    const startVal = !isFloat && target >= 1 ? 1 : 0;
+    const duration = 1250;
     const startTime = performance.now();
     let rafId = 0;
 
@@ -43,7 +95,7 @@ export const AnimatedCounter: React.FC<AnimatedCounterProps> = ({ value }) => {
       const elapsed = now - startTime;
       const t = Math.min(1, elapsed / duration);
       const eased = 1 - Math.pow(1 - t, 3);
-      const current = target * eased;
+      const current = startVal + (target - startVal) * eased;
 
       let formatted: string;
       if (isFloat) {
@@ -63,7 +115,11 @@ export const AnimatedCounter: React.FC<AnimatedCounterProps> = ({ value }) => {
 
     rafId = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(rafId);
-  }, [inView, prefersReducedMotion, value]);
+  }, [inView, introReady, parsed, prefersReducedMotion, sectionReady, startText, value]);
 
-  return <span ref={ref}>{display}</span>;
+  return (
+    <span ref={ref} className="tabular-nums">
+      {display}
+    </span>
+  );
 };

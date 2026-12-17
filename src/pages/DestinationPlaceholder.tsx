@@ -30,6 +30,18 @@ const SpeakerBoothStudio = lazy(() =>
     default: m.SpeakerBoothStudio,
   }))
 );
+
+const ImmersionProgrammeModules = lazy(() =>
+  import('../components/ImmersionProgrammeModules').then((m) => ({
+    default: m.ImmersionProgrammeModules,
+  }))
+);
+
+const StreakArenaSimulatorSection = lazy(() =>
+  import('../components/StreakArenaSimulatorSection').then((m) => ({
+    default: m.StreakArenaSimulatorSection,
+  }))
+);
 import { ChecklistAchievementOverlay } from '../components/ChecklistAchievementOverlay';
 import { SendButtonRocketLaunch } from '../components/SendButtonRocketLaunch';
 import { useBookReader } from '../components/book/BookReaderProvider';
@@ -243,7 +255,7 @@ export const DestinationPlaceholder: React.FC<DestinationPlaceholderProps> = ({
       variants={containerVariants}
       initial="hidden"
       animate="visible"
-      className="mx-auto max-w-6xl space-y-7 px-5 py-7 sm:px-8 sm:py-10"
+      className="mx-auto max-w-6xl space-y-10 px-5 py-8 sm:px-9 sm:py-11"
     >
       {/* Top Eyebrow & Quick Action Strip */}
       <motion.div
@@ -473,7 +485,16 @@ export const DestinationPlaceholder: React.FC<DestinationPlaceholderProps> = ({
         </motion.section>
       )}
 
-      {/* Interactive Filter Tabs */}
+      {/* 01 · Curated Journals & Tracks */}
+      <div className="space-y-5 pt-2">
+        <div className="flex items-center gap-3">
+          <span className="font-mono-tech text-[10px] font-semibold uppercase tracking-[0.14em] text-[#777386]">
+            01 · Curated Journals &amp; Tracks
+          </span>
+          <div className="h-px flex-1 bg-[rgba(23,24,21,0.08)]" />
+        </div>
+
+        {/* Interactive Filter Tabs */}
       <motion.div
         variants={itemVariants}
         className="flex flex-wrap items-center justify-between gap-3"
@@ -595,13 +616,20 @@ export const DestinationPlaceholder: React.FC<DestinationPlaceholderProps> = ({
           })}
         </motion.div>
       </AnimatePresence>
+      </div>
 
       {/* Event Gallery: Live Experience Gallery (Videos + Info Archive Cards) */}
       {destination.id === 'event-gallery' && <LiveExperienceGallery />}
 
-      {/* Section-Specific Curated Pulse / Schedule / Brief */}
+      {/* 02 · Section-Specific Curated Pulse / Schedule / Brief */}
       <ScrollReveal>
-        <section className="surface-card rounded-[28px] p-6 sm:p-7">
+        <div className="mb-3 flex items-center gap-3">
+          <span className="font-mono-tech text-[10px] font-semibold uppercase tracking-[0.14em] text-[#777386]">
+            02 · Live Pulse &amp; Schedule
+          </span>
+          <div className="h-px flex-1 bg-[rgba(23,24,21,0.08)]" />
+        </div>
+        <section className="surface-card rounded-[28px] p-6 sm:p-8">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
               <h2 className="font-display text-lg font-bold text-[#29253B]">
@@ -641,6 +669,20 @@ export const DestinationPlaceholder: React.FC<DestinationPlaceholderProps> = ({
           </div>
         </section>
       </ScrollReveal>
+
+      {/* Immersion Institutional Programme Details (Framework, Mind Games, Landmarks & Estimator) */}
+      {destination.id === 'immersion' && (
+        <Suspense fallback={null}>
+          <ImmersionProgrammeModules />
+        </Suspense>
+      )}
+
+      {/* Streak Arena Certificate Simulator, Slingshot Trajectory Game & LinkedIn Builder */}
+      {destination.id === 'streak-arena' && (
+        <Suspense fallback={null}>
+          <StreakArenaSimulatorSection />
+        </Suspense>
+      )}
 
       {/* Scroll-Triggered Interactive Momentum & Quick Idea Note */}
       <ScrollReveal>

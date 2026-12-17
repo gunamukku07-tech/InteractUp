@@ -1,18 +1,16 @@
 import React from 'react';
 import { useLocation } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { Search, User } from 'lucide-react';
+import { User } from 'lucide-react';
 import { NAV_DESTINATIONS } from '../config/navigation';
 import { useSound } from '../controllers/SoundController';
 
 interface TopBarProps {
-  onOpenSearch: () => void;
   onOpenLogin: () => void;
   teamName: string | null;
 }
 
 export const TopBar: React.FC<TopBarProps> = ({
-  onOpenSearch,
   onOpenLogin,
   teamName,
 }) => {
@@ -40,30 +38,6 @@ export const TopBar: React.FC<TopBarProps> = ({
 
       {/* Right Controls */}
       <div className="flex items-center gap-2.5">
-        <motion.button
-          type="button"
-          whileHover={{ y: -1 }}
-          whileTap={{ scale: 0.98 }}
-          onClick={() => {
-            playSound('modalOpen');
-            onOpenSearch();
-          }}
-          className="inline-flex items-center gap-3 rounded-lg border border-[rgba(23,24,21,0.12)] bg-white px-3.5 py-1.5 text-xs font-medium text-[#77766F] transition-colors hover:border-[#171815]/30 hover:text-[#171815]"
-        >
-          <Search className="h-3.5 w-3.5 text-[#171815]" />
-          <span>Quick Jump</span>
-          <kbd className="rounded bg-[#F2EFE8] px-1.5 py-0.5 font-mono-tech text-[10px] font-medium text-[#171815]">
-            Ctrl K
-          </kbd>
-        </motion.button>
-
-        <div className="hidden items-center gap-2 rounded-lg border border-[rgba(23,24,21,0.10)] bg-[#F2EFE8]/80 px-3 py-1.5 lg:inline-flex">
-          <span className="h-1.5 w-1.5 rounded-full bg-[#3FB874]" />
-          <span className="text-xs font-medium text-[#171815]">
-            42 Chapters Live
-          </span>
-        </div>
-
         <motion.button
           type="button"
           whileHover={{ y: -1 }}

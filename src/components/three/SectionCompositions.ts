@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import type { StudioMaterialSet } from './SceneMaterials';
 
 export interface InteractiveTarget {
@@ -286,27 +287,141 @@ export function buildSectionComposition(
     halo.rotation.x = Math.PI / 2.6;
     constellation.add(halo);
   } else if (variant === 'mind-nutrients') {
-    // MIND NUTRIENTS — KNOWLEDGE UNIVERSE
-    const universe = new THREE.Group();
-    heroObject = universe;
-    root.add(universe);
+    // MIND NUTRIENTS — SHINY OPEN WISDOM CODEX & CRYSTAL INSIGHT
+    const wisdom = new THREE.Group();
+    heroObject = wisdom;
+    root.add(wisdom);
 
-    const crystal = new THREE.Mesh(trackGeo(new THREE.IcosahedronGeometry(0.75, 0)), mats.lavender);
-    const glassPanel = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(1.35, 0.85, 0.06)), mats.glass);
-    glassPanel.rotation.y = 0.45;
-    glassPanel.position.z = 0.55;
-    universe.add(crystal, glassPanel);
-    addInteractive(crystal, 'Knowledge Core');
-    addInteractive(glassPanel, 'Mental Model');
+    // Open hardcover codex tilted forward gently
+    const codex = new THREE.Group();
+    codex.position.set(0, -0.22, 0);
+    codex.rotation.set(0.28, 0, 0);
 
-    const ring = new THREE.Mesh(trackGeo(new THREE.TorusGeometry(1.48, 0.028, 12, 56)), mats.sage);
-    ring.rotation.x = Math.PI / 2.2;
-    universe.add(ring);
+    const spineRod = new THREE.Mesh(
+      trackGeo(new THREE.CylinderGeometry(0.05, 0.05, 0.92, 20)),
+      mats.champagneGold
+    );
+    const leftCover = new THREE.Mesh(
+      trackGeo(new RoundedBoxGeometry(0.76, 0.94, 0.06, 3, 0.03)),
+      mats.shinyViolet
+    );
+    leftCover.position.set(-0.39, 0, -0.06);
+    leftCover.rotation.y = 0.28;
 
-    [mats.sage, mats.violet, mats.peach, mats.lime].forEach((m, i) => {
-      const orb = new THREE.Mesh(trackGeo(new THREE.SphereGeometry(0.15, 18, 18)), m);
-      universe.add(orb);
-      orbiters.push({ object: orb, radius: 1.48, speed: 0.55 + i * 0.12, phase: i * 1.57, yAmp: 0.42, tilt: 0.28 });
+    const rightCover = new THREE.Mesh(
+      trackGeo(new RoundedBoxGeometry(0.76, 0.94, 0.06, 3, 0.03)),
+      mats.shinyViolet
+    );
+    rightCover.position.set(0.39, 0, -0.06);
+    rightCover.rotation.y = -0.28;
+
+    const leftPage = new THREE.Mesh(
+      trackGeo(new RoundedBoxGeometry(0.66, 0.84, 0.05, 3, 0.02)),
+      mats.cream
+    );
+    leftPage.position.set(-0.37, 0, -0.01);
+    leftPage.rotation.y = 0.28;
+
+    const rightPage = new THREE.Mesh(
+      trackGeo(new RoundedBoxGeometry(0.66, 0.84, 0.05, 3, 0.02)),
+      mats.cream
+    );
+    rightPage.position.set(0.37, 0, -0.01);
+    rightPage.rotation.y = -0.28;
+
+    // Subtle raised editorial bars on pages
+    const leftBar = new THREE.Mesh(
+      trackGeo(new RoundedBoxGeometry(0.42, 0.14, 0.03, 2, 0.01)),
+      mats.peach
+    );
+    leftBar.position.set(-0.37, 0.18, 0.03);
+    leftBar.rotation.y = 0.28;
+
+    const rightBar = new THREE.Mesh(
+      trackGeo(new RoundedBoxGeometry(0.42, 0.14, 0.03, 2, 0.01)),
+      mats.lavender
+    );
+    rightBar.position.set(0.37, 0.18, 0.03);
+    rightBar.rotation.y = -0.28;
+
+    codex.add(spineRod, leftCover, rightCover, leftPage, rightPage, leftBar, rightBar);
+    wisdom.add(codex);
+    addInteractive(codex, 'Wisdom Codex');
+
+    // Levitating shiny glass & gold Idea Lightbulb above the open book
+    const ideaBulb = new THREE.Group();
+    ideaBulb.position.set(0, 0.54, 0.08);
+
+    const bulbGlobe = new THREE.Mesh(
+      trackGeo(new THREE.SphereGeometry(0.29, 32, 32)),
+      mats.crystal
+    );
+    bulbGlobe.position.y = 0.08;
+
+    const bulbCore = new THREE.Mesh(
+      trackGeo(new THREE.TorusGeometry(0.11, 0.026, 16, 48)),
+      mats.flameGold
+    );
+    bulbCore.position.y = 0.08;
+
+    const bulbCenterSpark = new THREE.Mesh(
+      trackGeo(new THREE.SphereGeometry(0.065, 20, 20)),
+      mats.flameAmber
+    );
+    bulbCenterSpark.position.y = 0.08;
+
+    const bulbNeck = new THREE.Mesh(
+      trackGeo(new THREE.CylinderGeometry(0.12, 0.095, 0.14, 28)),
+      mats.chrome
+    );
+    bulbNeck.position.y = -0.17;
+
+    const bulbCap = new THREE.Mesh(
+      trackGeo(new THREE.TorusGeometry(0.1, 0.02, 14, 40)),
+      mats.champagneGold
+    );
+    bulbCap.rotation.x = Math.PI / 2;
+    bulbCap.position.y = -0.24;
+
+    ideaBulb.add(bulbGlobe, bulbCore, bulbCenterSpark, bulbNeck, bulbCap);
+    wisdom.add(ideaBulb);
+    addInteractive(ideaBulb, 'Idea Spark');
+
+    // Matching two-tier chrome & violet podium base
+    const podiumBase = new THREE.Mesh(
+      trackGeo(new THREE.CylinderGeometry(1.12, 1.2, 0.08, 56)),
+      mats.chrome
+    );
+    podiumBase.position.y = -0.96;
+    const podiumInlay = new THREE.Mesh(
+      trackGeo(new THREE.CylinderGeometry(0.88, 0.88, 0.09, 56)),
+      mats.shinyViolet
+    );
+    podiumInlay.position.y = -0.955;
+    const podiumRim = new THREE.Mesh(
+      trackGeo(new THREE.TorusGeometry(1.16, 0.022, 20, 84)),
+      mats.champagneGold
+    );
+    podiumRim.rotation.x = Math.PI / 2;
+    podiumRim.position.y = -0.92;
+    wisdom.add(podiumBase, podiumInlay, podiumRim);
+
+    // Four orbiting insight pearls
+    const orbSpecs = [
+      { radius: 1.22, speed: 0.62, phase: 0.4, yAmp: 0.34, size: 0.085, mat: mats.champagneGold, label: 'Mental Model' },
+      { radius: 1.34, speed: -0.48, phase: 2.1, yAmp: 0.38, size: 0.075, mat: mats.chrome, label: 'Playbook' },
+      { radius: 1.16, speed: 0.54, phase: 3.9, yAmp: 0.28, size: 0.08, mat: mats.shinyViolet, label: 'Field Note' },
+      { radius: 1.28, speed: -0.6, phase: 5.3, yAmp: 0.3, size: 0.07, mat: mats.flameGold, label: 'Daily Insight' },
+    ];
+    orbSpecs.forEach((o) => {
+      const pearl = new THREE.Mesh(
+        trackGeo(new THREE.SphereGeometry(o.size, 22, 22)),
+        o.mat
+      );
+      pearl.position.set(Math.cos(o.phase) * o.radius, 0.22, Math.sin(o.phase) * o.radius);
+      root.add(pearl);
+      orbiters.push({ object: pearl, radius: o.radius, speed: o.speed, phase: o.phase, yAmp: o.yAmp, tilt: 0.24 });
+      addInteractive(pearl, o.label);
     });
   } else if (variant === 'circle-matches') {
     // CIRCLE MATCHES — INTERCONNECTED HUMAN NETWORK
@@ -482,28 +597,289 @@ export function buildSectionComposition(
       orbiters.push({ object: spark, radius: e.radius, speed: e.speed, phase: e.phase, yAmp: e.yAmp, tilt: 0.22 });
       addInteractive(spark, e.label);
     });
-  } else if (variant === 'event-gallery' || variant === 'announcements') {
-    // EVENT GALLERY / ANNOUNCEMENTS — FLOATING MEDIA & EDITORIAL FRAMES
+  } else if (variant === 'event-gallery') {
+    // EVENT GALLERY — SHINY 3D PICTURE-FRAME & SNAPSHOT SHOWCASE
     const gallery = new THREE.Group();
     heroObject = gallery;
     root.add(gallery);
 
-    const centerFrame = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(1.35, 0.92, 0.08)), mats.cream);
-    const centerAccent = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(1.18, 0.74, 0.09)), mats.lavender);
+    // Centerpiece: Rounded chrome & champagne-gold museum frame matching the Event Gallery icon
     const centerGroup = new THREE.Group();
-    centerGroup.add(centerFrame, centerAccent);
-    gallery.add(centerGroup);
-    addInteractive(centerGroup, 'Featured Card');
+    centerGroup.position.y = 0.16;
 
-    const leftCard = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.75, 0.56, 0.06)), mats.peach);
-    leftCard.position.set(-1.35, 0.35, -0.35);
-    leftCard.rotation.y = 0.32;
-    const rightCard = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.75, 0.56, 0.06)), mats.sage);
-    rightCard.position.set(1.35, -0.25, -0.3);
-    rightCard.rotation.y = -0.32;
-    gallery.add(leftCard, rightCard);
-    addInteractive(leftCard, 'Archive Frame');
-    addInteractive(rightCard, 'Live Dispatch');
+    const outerFrame = new THREE.Mesh(
+      trackGeo(new RoundedBoxGeometry(1.48, 1.06, 0.14, 4, 0.07)),
+      mats.chrome
+    );
+    const goldBezel = new THREE.Mesh(
+      trackGeo(new RoundedBoxGeometry(1.3, 0.88, 0.155, 3, 0.04)),
+      mats.champagneGold
+    );
+    const artCanvas = new THREE.Mesh(
+      trackGeo(new RoundedBoxGeometry(1.18, 0.76, 0.17, 3, 0.03)),
+      mats.lavender
+    );
+    const glassCover = new THREE.Mesh(
+      trackGeo(new RoundedBoxGeometry(1.24, 0.82, 0.22, 3, 0.04)),
+      mats.crystal
+    );
+
+    // Sculpted 3D mountain & sun motif inside the frame (front & back relief)
+    const sunOrb = new THREE.Mesh(
+      trackGeo(new THREE.SphereGeometry(0.125, 24, 24)),
+      mats.flameGold
+    );
+    sunOrb.position.set(0.28, 0.17, 0.095);
+    const sunOrbBack = sunOrb.clone();
+    sunOrbBack.position.z = -0.095;
+
+    const peakMain = new THREE.Mesh(
+      trackGeo(new THREE.ConeGeometry(0.28, 0.42, 4)),
+      mats.shinyViolet
+    );
+    peakMain.rotation.y = Math.PI / 4;
+    peakMain.scale.set(1.15, 1, 0.32);
+    peakMain.position.set(-0.14, -0.14, 0.09);
+    const peakMainBack = peakMain.clone();
+    peakMainBack.position.z = -0.09;
+
+    const peakSub = new THREE.Mesh(
+      trackGeo(new THREE.ConeGeometry(0.22, 0.3, 4)),
+      mats.champagneGold
+    );
+    peakSub.rotation.y = Math.PI / 4;
+    peakSub.scale.set(1.1, 1, 0.32);
+    peakSub.position.set(0.18, -0.2, 0.09);
+    const peakSubBack = peakSub.clone();
+    peakSubBack.position.z = -0.09;
+
+    centerGroup.add(
+      outerFrame,
+      goldBezel,
+      artCanvas,
+      glassCover,
+      sunOrb,
+      sunOrbBack,
+      peakMain,
+      peakMainBack,
+      peakSub,
+      peakSubBack
+    );
+    gallery.add(centerGroup);
+    addInteractive(centerGroup, 'Event Gallery Frame');
+
+    // Two fanned glossy snapshot cards flanking the centerpiece
+    const leftSnap = new THREE.Group();
+    const leftBase = new THREE.Mesh(
+      trackGeo(new RoundedBoxGeometry(0.72, 0.56, 0.07, 3, 0.04)),
+      mats.cream
+    );
+    const leftArt = new THREE.Mesh(
+      trackGeo(new RoundedBoxGeometry(0.58, 0.42, 0.085, 2, 0.02)),
+      mats.peach
+    );
+    leftSnap.add(leftBase, leftArt);
+    leftSnap.position.set(-1.18, 0.36, -0.26);
+    leftSnap.rotation.set(0.08, 0.42, -0.1);
+
+    const rightSnap = new THREE.Group();
+    const rightBase = new THREE.Mesh(
+      trackGeo(new RoundedBoxGeometry(0.72, 0.56, 0.07, 3, 0.04)),
+      mats.cream
+    );
+    const rightArt = new THREE.Mesh(
+      trackGeo(new RoundedBoxGeometry(0.58, 0.42, 0.085, 2, 0.02)),
+      mats.sage
+    );
+    rightSnap.add(rightBase, rightArt);
+    rightSnap.position.set(1.18, -0.14, -0.22);
+    rightSnap.rotation.set(-0.06, -0.42, 0.1);
+
+    gallery.add(leftSnap, rightSnap);
+    addInteractive(leftSnap, 'Conclave Album');
+    addInteractive(rightSnap, 'Chapter Highlights');
+
+    // Circular chrome & champagne-gold gallery podium base
+    const podiumBase = new THREE.Mesh(
+      trackGeo(new THREE.CylinderGeometry(1.12, 1.2, 0.08, 56)),
+      mats.chrome
+    );
+    podiumBase.position.y = -0.96;
+    const podiumInlay = new THREE.Mesh(
+      trackGeo(new THREE.CylinderGeometry(0.88, 0.88, 0.09, 56)),
+      mats.shinyViolet
+    );
+    podiumInlay.position.y = -0.955;
+    const podiumRim = new THREE.Mesh(
+      trackGeo(new THREE.TorusGeometry(1.16, 0.022, 20, 84)),
+      mats.champagneGold
+    );
+    podiumRim.rotation.x = Math.PI / 2;
+    podiumRim.position.y = -0.92;
+    gallery.add(podiumBase, podiumInlay, podiumRim);
+
+    // Three orbiting jewel spheres around the gallery frame
+    const orbSpecs = [
+      { radius: 1.24, speed: 0.65, phase: 0.4, yAmp: 0.32, size: 0.085, mat: mats.champagneGold, label: 'Live Reel' },
+      { radius: 1.36, speed: -0.48, phase: 2.5, yAmp: 0.36, size: 0.075, mat: mats.shinyViolet, label: 'Summit Clip' },
+      { radius: 1.16, speed: 0.52, phase: 4.5, yAmp: 0.28, size: 0.07, mat: mats.chrome, label: 'Photo Archive' },
+    ];
+    orbSpecs.forEach((o) => {
+      const pearl = new THREE.Mesh(
+        trackGeo(new THREE.SphereGeometry(o.size, 22, 22)),
+        o.mat
+      );
+      pearl.position.set(Math.cos(o.phase) * o.radius, 0.16, Math.sin(o.phase) * o.radius);
+      root.add(pearl);
+      orbiters.push({ object: pearl, radius: o.radius, speed: o.speed, phase: o.phase, yAmp: o.yAmp, tilt: 0.22 });
+      addInteractive(pearl, o.label);
+    });
+  } else if (variant === 'announcements') {
+    // ANNOUNCEMENTS — SHINY 3D MEGAPHONE & BROADCAST DISPATCH SCULPTURE
+    const dispatch = new THREE.Group();
+    heroObject = dispatch;
+    root.add(dispatch);
+
+    // Sculpted 3D megaphone tilted cleanly toward the viewer
+    const megaphone = new THREE.Group();
+    megaphone.position.set(-0.08, 0.22, 0);
+    megaphone.rotation.set(0.08, -0.32, 0.18);
+
+    const hornBody = new THREE.Mesh(
+      trackGeo(new THREE.CylinderGeometry(0.46, 0.14, 0.82, 44)),
+      mats.chrome
+    );
+    hornBody.rotation.z = -Math.PI / 2;
+
+    const hornLip = new THREE.Mesh(
+      trackGeo(new THREE.TorusGeometry(0.46, 0.03, 20, 72)),
+      mats.champagneGold
+    );
+    hornLip.rotation.y = Math.PI / 2;
+    hornLip.position.x = 0.41;
+
+    const rearCap = new THREE.Mesh(
+      trackGeo(new THREE.SphereGeometry(0.16, 24, 24)),
+      mats.shinyViolet
+    );
+    rearCap.position.x = -0.42;
+
+    const gripHandle = new THREE.Mesh(
+      trackGeo(new RoundedBoxGeometry(0.14, 0.36, 0.11, 3, 0.04)),
+      mats.shinyViolet
+    );
+    gripHandle.position.set(-0.18, -0.3, 0);
+    gripHandle.rotation.z = -0.22;
+
+    const soundOrb = new THREE.Mesh(
+      trackGeo(new THREE.SphereGeometry(0.13, 24, 24)),
+      mats.flameGold
+    );
+    soundOrb.position.x = 0.42;
+
+    // Three radiating sound-wave arcs from the megaphone mouth
+    const wave1 = new THREE.Mesh(
+      trackGeo(new THREE.TorusGeometry(0.32, 0.018, 16, 48, Math.PI * 0.65)),
+      mats.champagneGold
+    );
+    wave1.position.x = 0.58;
+    wave1.rotation.z = -Math.PI * 0.325;
+
+    const wave2 = new THREE.Mesh(
+      trackGeo(new THREE.TorusGeometry(0.48, 0.016, 16, 56, Math.PI * 0.65)),
+      mats.flameAmber
+    );
+    wave2.position.x = 0.72;
+    wave2.rotation.z = -Math.PI * 0.325;
+
+    const wave3 = new THREE.Mesh(
+      trackGeo(new THREE.TorusGeometry(0.64, 0.014, 16, 64, Math.PI * 0.65)),
+      mats.crystal
+    );
+    wave3.position.x = 0.86;
+    wave3.rotation.z = -Math.PI * 0.325;
+
+    megaphone.add(
+      hornBody,
+      hornLip,
+      rearCap,
+      gripHandle,
+      soundOrb,
+      wave1,
+      wave2,
+      wave3
+    );
+    dispatch.add(megaphone);
+    addInteractive(megaphone, 'National Broadcast');
+
+    // Two floating dispatch bulletin cards
+    const cardA = new THREE.Group();
+    const cardABase = new THREE.Mesh(
+      trackGeo(new RoundedBoxGeometry(0.66, 0.48, 0.06, 3, 0.03)),
+      mats.cream
+    );
+    const cardABar = new THREE.Mesh(
+      trackGeo(new RoundedBoxGeometry(0.54, 0.14, 0.075, 2, 0.02)),
+      mats.peach
+    );
+    cardABar.position.y = 0.11;
+    cardA.add(cardABase, cardABar);
+    cardA.position.set(-1.16, 0.42, -0.24);
+    cardA.rotation.set(0.08, 0.4, -0.08);
+
+    const cardB = new THREE.Group();
+    const cardBBase = new THREE.Mesh(
+      trackGeo(new RoundedBoxGeometry(0.66, 0.48, 0.06, 3, 0.03)),
+      mats.cream
+    );
+    const cardBBar = new THREE.Mesh(
+      trackGeo(new RoundedBoxGeometry(0.54, 0.14, 0.075, 2, 0.02)),
+      mats.lavender
+    );
+    cardBBar.position.y = 0.11;
+    cardB.add(cardBBase, cardBBar);
+    cardB.position.set(1.16, -0.18, -0.22);
+    cardB.rotation.set(-0.06, -0.4, 0.08);
+
+    dispatch.add(cardA, cardB);
+    addInteractive(cardA, 'Live Dispatch');
+    addInteractive(cardB, 'Grant Window');
+
+    // Circular chrome & violet podium base
+    const podiumBase = new THREE.Mesh(
+      trackGeo(new THREE.CylinderGeometry(1.12, 1.2, 0.08, 56)),
+      mats.chrome
+    );
+    podiumBase.position.y = -0.96;
+    const podiumInlay = new THREE.Mesh(
+      trackGeo(new THREE.CylinderGeometry(0.88, 0.88, 0.09, 56)),
+      mats.shinyViolet
+    );
+    podiumInlay.position.y = -0.955;
+    const podiumRim = new THREE.Mesh(
+      trackGeo(new THREE.TorusGeometry(1.16, 0.022, 20, 84)),
+      mats.champagneGold
+    );
+    podiumRim.rotation.x = Math.PI / 2;
+    podiumRim.position.y = -0.92;
+    dispatch.add(podiumBase, podiumInlay, podiumRim);
+
+    // Three orbiting alert pearls
+    const orbSpecs = [
+      { radius: 1.24, speed: 0.7, phase: 0.5, yAmp: 0.3, size: 0.082, mat: mats.flameGold, label: 'Priority Alert' },
+      { radius: 1.34, speed: -0.5, phase: 2.6, yAmp: 0.34, size: 0.075, mat: mats.champagneGold, label: 'Fellowship Drop' },
+      { radius: 1.15, speed: 0.55, phase: 4.6, yAmp: 0.26, size: 0.07, mat: mats.chrome, label: 'Chapter Update' },
+    ];
+    orbSpecs.forEach((o) => {
+      const pearl = new THREE.Mesh(
+        trackGeo(new THREE.SphereGeometry(o.size, 22, 22)),
+        o.mat
+      );
+      pearl.position.set(Math.cos(o.phase) * o.radius, 0.2, Math.sin(o.phase) * o.radius);
+      root.add(pearl);
+      orbiters.push({ object: pearl, radius: o.radius, speed: o.speed, phase: o.phase, yAmp: o.yAmp, tilt: 0.2 });
+      addInteractive(pearl, o.label);
+    });
   } else if (variant === 'impact-brand') {
     // IMPACT & BRAND — CREATIVE IDENTITY COMPOSITION
     const brand = new THREE.Group();
@@ -520,23 +896,115 @@ export function buildSectionComposition(
     addInteractive(pill, 'Growth Emblem');
     addInteractive(sphere, 'Brand Orbit');
   } else {
-    // HOME LOUNGE — COMMUNITY UNIVERSE
+    // HOME LOUNGE — FLOATING JOURNAL & GOLDEN RIBBON SPIRE
     const universe = new THREE.Group();
     heroObject = universe;
     root.add(universe);
 
-    const core = new THREE.Mesh(trackGeo(new THREE.DodecahedronGeometry(0.72, 0)), mats.violet);
-    const ring = new THREE.Mesh(trackGeo(new THREE.TorusGeometry(1.45, 0.032, 14, 60)), mats.peach);
-    ring.rotation.x = Math.PI / 2.4;
-    universe.add(core, ring);
-    addInteractive(core, 'Community Core');
+    // Floating angled 3D hardcover journal centerpiece
+    const bookGroup = new THREE.Group();
+    bookGroup.position.set(0, 0.22, 0);
+    bookGroup.rotation.set(0.22, -0.35, -0.14);
 
-    const nodeMats = [mats.lime, mats.sage, mats.lavender, mats.peach];
-    nodeMats.forEach((m, i) => {
-      const orb = new THREE.Mesh(trackGeo(new THREE.SphereGeometry(0.18, 20, 20)), m);
-      universe.add(orb);
-      orbiters.push({ object: orb, radius: 1.45, speed: 0.6 + i * 0.14, phase: i * 1.57, yAmp: 0.34, tilt: 0.25 });
-      addInteractive(orb, `Circle Node ${i + 1}`);
+    const coverFront = new THREE.Mesh(
+      trackGeo(new RoundedBoxGeometry(0.92, 1.18, 0.06, 4, 0.03)),
+      mats.shinyViolet
+    );
+    coverFront.position.z = 0.095;
+
+    const coverBack = new THREE.Mesh(
+      trackGeo(new RoundedBoxGeometry(0.92, 1.18, 0.06, 4, 0.03)),
+      mats.shinyViolet
+    );
+    coverBack.position.z = -0.095;
+
+    const spineBand = new THREE.Mesh(
+      trackGeo(new RoundedBoxGeometry(0.12, 1.19, 0.26, 4, 0.04)),
+      mats.champagneGold
+    );
+    spineBand.position.x = -0.44;
+
+    const pageBlock = new THREE.Mesh(
+      trackGeo(new RoundedBoxGeometry(0.84, 1.1, 0.14, 3, 0.02)),
+      mats.cream
+    );
+    pageBlock.position.x = 0.02;
+
+    // Raised golden emblem medallion on cover front & back
+    const crestFront = new THREE.Mesh(
+      trackGeo(new THREE.CylinderGeometry(0.18, 0.18, 0.03, 32)),
+      mats.flameGold
+    );
+    crestFront.rotation.x = Math.PI / 2;
+    crestFront.position.set(0.04, 0.12, 0.13);
+
+    const crestBack = crestFront.clone();
+    crestBack.position.z = -0.13;
+
+    // Floating bookmark ribbon extending cleanly from bottom
+    const bookmark = new THREE.Mesh(
+      trackGeo(new RoundedBoxGeometry(0.1, 0.34, 0.025, 2, 0.01)),
+      mats.flameAmber
+    );
+    bookmark.position.set(0.18, -0.66, 0.02);
+    bookmark.rotation.z = 0.08;
+
+    bookGroup.add(
+      coverFront,
+      coverBack,
+      spineBand,
+      pageBlock,
+      crestFront,
+      crestBack,
+      bookmark
+    );
+    universe.add(bookGroup);
+    addInteractive(bookGroup, 'Open Journal');
+
+    // Sleek sculpted chrome & gold spiral ring framing the book
+    const spiralRing = new THREE.Mesh(
+      trackGeo(new THREE.TorusGeometry(1.14, 0.024, 20, 88)),
+      mats.chrome
+    );
+    spiralRing.position.y = 0.2;
+    spiralRing.rotation.set(Math.PI / 2.3, 0.32, 0);
+    universe.add(spiralRing);
+
+    // Matching two-tier chrome & violet circular podium base
+    const podiumBase = new THREE.Mesh(
+      trackGeo(new THREE.CylinderGeometry(1.12, 1.2, 0.08, 56)),
+      mats.chrome
+    );
+    podiumBase.position.y = -0.96;
+    const podiumInlay = new THREE.Mesh(
+      trackGeo(new THREE.CylinderGeometry(0.88, 0.88, 0.09, 56)),
+      mats.shinyViolet
+    );
+    podiumInlay.position.y = -0.955;
+    const podiumRim = new THREE.Mesh(
+      trackGeo(new THREE.TorusGeometry(1.16, 0.022, 20, 84)),
+      mats.champagneGold
+    );
+    podiumRim.rotation.x = Math.PI / 2;
+    podiumRim.position.y = -0.92;
+    universe.add(podiumBase, podiumInlay, podiumRim);
+
+    // Four orbiting jewel spheres (Speak, Connect, Lead, Create)
+    const orbSpecs = [
+      { radius: 1.14, speed: 0.68, phase: 0.2, yAmp: 0.3, size: 0.088, mat: mats.flameGold, label: 'Speak' },
+      { radius: 1.26, speed: -0.52, phase: 1.8, yAmp: 0.34, size: 0.08, mat: mats.chrome, label: 'Connect' },
+      { radius: 1.18, speed: 0.56, phase: 3.4, yAmp: 0.28, size: 0.084, mat: mats.shinyViolet, label: 'Lead' },
+      { radius: 1.22, speed: -0.64, phase: 5.0, yAmp: 0.32, size: 0.076, mat: mats.champagneGold, label: 'Create' },
+    ];
+    orbSpecs.forEach((o) => {
+      const orb = new THREE.Mesh(
+        trackGeo(new THREE.SphereGeometry(o.size, 24, 24)),
+        o.mat
+      );
+      orb.position.set(Math.cos(o.phase) * o.radius, 0.2, Math.sin(o.phase) * o.radius);
+      root.add(orb);
+      orbiters.push({ object: orb, radius: o.radius, speed: o.speed, phase: o.phase, yAmp: o.yAmp, tilt: 0.22 });
+      addInteractive(orb, o.label);
     });
   }
 
