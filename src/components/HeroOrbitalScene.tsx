@@ -48,7 +48,7 @@ export const HeroOrbitalScene: React.FC<HeroOrbitalSceneProps> = ({
           antialias: true,
           powerPreference: 'low-power',
         });
-        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.25));
         renderer.setSize(width, height);
         container.innerHTML = '';
         container.appendChild(renderer.domElement);
@@ -242,10 +242,14 @@ export const HeroOrbitalScene: React.FC<HeroOrbitalSceneProps> = ({
         };
         document.addEventListener('visibilitychange', onVisibilityChange);
 
-        const animate = () => {
+        let lastRender = 0;
+        const animate = (now = performance.now()) => {
           frameId = 0;
           if (isDisposed || !isVisible || document.hidden) return;
           frameId = requestAnimationFrame(animate);
+          const minInterval = isDraggingRef.current ? 16 : 28;
+          if (now - lastRender < minInterval) return;
+          lastRender = now;
 
           const t = clock.getElapsedTime();
           if (pulseBoostRef.current > 0.005) {

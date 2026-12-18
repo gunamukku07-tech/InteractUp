@@ -52,7 +52,7 @@ export const InteractiveScene: React.FC<InteractiveSceneProps> = ({
           powerPreference: 'low-power',
         });
         renderer.setPixelRatio(
-          Math.min(window.devicePixelRatio || 1, 1.5)
+          Math.min(window.devicePixelRatio || 1, 1.25)
         );
         renderer.setSize(width, height);
         renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -98,10 +98,13 @@ export const InteractiveScene: React.FC<InteractiveSceneProps> = ({
           }
         };
 
-        const renderFrame = () => {
+        let lastRender = 0;
+        const renderFrame = (now = performance.now()) => {
           frameId = 0;
           if (disposed || !inView || document.hidden) return;
           frameId = requestAnimationFrame(renderFrame);
+          if (now - lastRender < 27) return;
+          lastRender = now;
 
           const t = clock.getElapsedTime();
           const introProgress = Math.min(1, (performance.now() - introStart) / INTRO_MS);

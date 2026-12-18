@@ -13,6 +13,7 @@ import {
 } from 'lucide-react';
 import { NAV_DESTINATIONS } from '../config/navigation';
 import { DESTINATION_CONTENT } from '../config/destinationContent';
+import { WHATSAPP_GROUP_URL } from '../config/externalLinks';
 import { useIconSoundManager, useSound } from '../controllers/SoundController';
 import { HeroOrbitalScene } from '../components/HeroOrbitalScene';
 import { ThreeSceneVisual } from '../components/ThreeSceneVisual';
@@ -115,6 +116,7 @@ export const HomeLoungePage: React.FC = () => {
     playSound('actionSuccess');
     setJoined(true);
     window.setTimeout(() => setJoined(false), 1800);
+    window.open(WHATSAPP_GROUP_URL, '_blank', 'noopener,noreferrer');
   };
 
   useEffect(() => {
@@ -150,6 +152,8 @@ export const HomeLoungePage: React.FC = () => {
     let rafId = 0;
     let inView = true;
     let disposed = false;
+    let lastTick = 0;
+    let prevHoldingCreate = false;
 
     const startLoop = () => {
       if (disposed || rafId !== 0 || !inView || document.hidden) return;
@@ -165,13 +169,22 @@ export const HomeLoungePage: React.FC = () => {
       anim.pause();
     };
 
-    const tick = () => {
+    const tick = (now = performance.now()) => {
       rafId = 0;
       if (disposed || !inView || document.hidden) return;
       const rawTime = Number(anim.currentTime ?? 0);
       const cycleTime = ((rawTime % TOTAL_CYCLE) + TOTAL_CYCLE) % TOTAL_CYCLE;
       const activeIdx = Math.floor(cycleTime / SLOT_DURATION);
       const slotProgress = cycleTime - activeIdx * SLOT_DURATION;
+
+      const inTransition =
+        slotProgress < ENTER_MS + ICON_DELAY_MS + 100 ||
+        slotProgress > SLOT_DURATION - LEAVE_MS - 100;
+      if (!inTransition && now - lastTick < 32) {
+        rafId = requestAnimationFrame(tick);
+        return;
+      }
+      lastTick = now;
 
       // Ambient idle float
       const floatY = Math.sin(rawTime * 0.0024) * 0.028; // em
@@ -181,11 +194,6 @@ export const HomeLoungePage: React.FC = () => {
       HERO_SLOTS.forEach((_, idx) => {
         const layer = layerRefs.current[idx];
         if (!layer) return;
-
-        // Ambient drift (±2.2% / ±1.6% at scale 1.08)
-        const driftX = Math.sin(rawTime * 0.00045 + idx * 1.4) * 2.2;
-        const driftY = Math.cos(rawTime * 0.00038 + idx * 1.1) * 1.6;
-        layer.style.transform = `scale(1.08) translate(${driftX.toFixed(2)}%, ${driftY.toFixed(2)}%)`;
 
         // Crossfade opacity over 0.77s straddling each boundary
         let alpha = 0;
@@ -208,7 +216,13 @@ export const HomeLoungePage: React.FC = () => {
             alpha = 0.5 * (intoNext / COLOR_FADE_HALF);
           }
         }
-        layer.style.opacity = clamp01(alpha).toFixed(3);
+        const clampedAlpha = clamp01(alpha);
+        layer.style.opacity = clampedAlpha.toFixed(3);
+        if (clampedAlpha > 0.001) {
+          const driftX = Math.sin(rawTime * 0.00045 + idx * 1.4) * 2.2;
+          const driftY = Math.cos(rawTime * 0.00038 + idx * 1.1) * 1.6;
+          layer.style.transform = `scale(1.08) translate3d(${driftX.toFixed(2)}%, ${driftY.toFixed(2)}%, 0)`;
+        }
       });
 
       // Word & Icon enter/leave
@@ -283,10 +297,13 @@ export const HomeLoungePage: React.FC = () => {
           activeIdx === 3 &&
           slotProgress > 220 &&
           slotProgress < SLOT_DURATION - 220;
-        if (isHoldingCreate) {
-          primaryCtaRef.current.dataset.activeFill = 'true';
-        } else {
-          delete primaryCtaRef.current.dataset.activeFill;
+        if (isHoldingCreate !== prevHoldingCreate) {
+          prevHoldingCreate = isHoldingCreate;
+          if (isHoldingCreate) {
+            primaryCtaRef.current.dataset.activeFill = 'true';
+          } else {
+            delete primaryCtaRef.current.dataset.activeFill;
+          }
         }
       }
 
@@ -361,7 +378,7 @@ export const HomeLoungePage: React.FC = () => {
 
           {/* Hero Foreground Content */}
           <div className="relative z-10 mx-auto max-w-6xl">
-            <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-[rgba(23,24,21,0.12)] bg-[#FAF8F4]/75 px-3.5 py-1.5 backdrop-blur-sm">
+            <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-[rgba(23,24,21,0.12)] bg-[#FAF8F4]/92 px-3.5 py-1.5">
               <span className="h-2 w-2 rounded-full bg-[#7957E8]" />
               <span className="text-xs font-medium tracking-tight text-[#171815]">
                 {content.eyebrow}

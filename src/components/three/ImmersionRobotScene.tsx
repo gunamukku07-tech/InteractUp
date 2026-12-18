@@ -58,7 +58,7 @@ export const ImmersionRobotScene: React.FC<ImmersionRobotSceneProps> = ({
           powerPreference: 'low-power',
         });
         renderer.setPixelRatio(
-          Math.min(window.devicePixelRatio || 1, 1.5)
+          Math.min(window.devicePixelRatio || 1, 1.25)
         );
         renderer.setSize(width, height);
         renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -659,10 +659,13 @@ export const ImmersionRobotScene: React.FC<ImmersionRobotSceneProps> = ({
           }
         };
 
-        const renderFrame = () => {
+        let lastRender = 0;
+        const renderFrame = (now = performance.now()) => {
           frameId = 0;
           if (disposed || !inView || document.hidden) return;
           frameId = requestAnimationFrame(renderFrame);
+          if (now - lastRender < 27) return;
+          lastRender = now;
 
           const t = clock.getElapsedTime();
           const introP = easeOutCubic(

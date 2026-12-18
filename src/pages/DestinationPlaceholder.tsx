@@ -11,7 +11,11 @@ import {
 } from 'lucide-react';
 import { NAV_DESTINATIONS, type NavDestination } from '../config/navigation';
 import { DESTINATION_CONTENT, type DestinationTint } from '../config/destinationContent';
-import { EXTERNAL_APPLICATION_LINKS } from '../config/externalLinks';
+import {
+  EXTERNAL_APPLICATION_LINKS,
+  GOOGLE_FORM_URL,
+  WHATSAPP_GROUP_URL,
+} from '../config/externalLinks';
 import {
   useIconSoundManager,
   useSound,
@@ -179,6 +183,21 @@ export const DestinationPlaceholder: React.FC<DestinationPlaceholderProps> = ({
     if (configuredFormUrl) {
       playSound('importantAction');
       window.open(configuredFormUrl, '_blank', 'noopener,noreferrer');
+      return;
+    }
+    const actionLower = content.primaryAction.toLowerCase();
+    if (actionLower.includes('join')) {
+      playSound('importantAction');
+      window.open(WHATSAPP_GROUP_URL, '_blank', 'noopener,noreferrer');
+      return;
+    }
+    if (
+      actionLower.includes('apply') ||
+      actionLower.includes('enroll') ||
+      actionLower.includes('submit')
+    ) {
+      playSound('importantAction');
+      window.open(GOOGLE_FORM_URL, '_blank', 'noopener,noreferrer');
       return;
     }
     if (destination.id === 'streak-arena') {
