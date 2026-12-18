@@ -51,6 +51,11 @@ export const ImmersionProgrammeModules: React.FC = () => {
   const [showAllLandmarks, setShowAllLandmarks] = useState(false);
   const [activeLandmarkIdx, setActiveLandmarkIdx] = useState<number | null>(null);
   const [landmarkDir, setLandmarkDir] = useState<number>(0);
+  const [landmarkOrigin, setLandmarkOrigin] = useState<{ x: number; y: number }>({
+    x: 0,
+    y: 40,
+  });
+  const [landmarkBurstKey, setLandmarkBurstKey] = useState<number>(0);
   const [activeDayId, setActiveDayId] = useState<string>('day-2');
   const [cohortSize, setCohortSize] = useState<number>(20);
   const [durationDays, setDurationDays] = useState<number>(2);
@@ -62,22 +67,22 @@ export const ImmersionProgrammeModules: React.FC = () => {
 
   const spawnMagicSparks = (target: 'cohort' | 'duration', pct: number, isUp: boolean) => {
     const colors = isUp
-      ? ['#6D4AFF', '#EC6FD1', '#2DD4BF']
-      : ['#9075E8', '#F4A261', '#60A5FA'];
+      ? ['#6D4AFF', '#EC6FD1', '#2DD4BF', '#F59E0B', '#A855F7']
+      : ['#9075E8', '#F4A261', '#60A5FA', '#EC6FD1', '#2DD4BF'];
     const baseId = Date.now() + Math.random();
-    const batch = [0, 1, 2].map((i) => ({
+    const batch = [0, 1, 2, 3, 4].map((i) => ({
       id: baseId + i * 0.01,
       target,
       pct,
-      dx: (i - 1) * 18 + (Math.random() * 8 - 4),
-      dy: isUp ? -22 - i * 6 : -14 - i * 4,
+      dx: (i - 2) * 16 + (Math.random() * 10 - 5),
+      dy: isUp ? -26 - (i % 3) * 8 : -16 - (i % 3) * 6,
       color: colors[i % colors.length],
     }));
-    setMagicSparks((prev) => [...prev.slice(-6), ...batch]);
+    setMagicSparks((prev) => [...prev.slice(-10), ...batch]);
     setMagicPulse((p) => p + 1);
     window.setTimeout(() => {
       setMagicSparks((prev) => prev.filter((s) => !batch.some((b) => b.id === s.id)));
-    }, 520);
+    }, 560);
   };
 
   const handleCohortChange = (nextVal: number) => {
@@ -155,7 +160,7 @@ export const ImmersionProgrammeModules: React.FC = () => {
   const formatINR = (n: number) => `₹${n.toLocaleString('en-IN')}`;
 
   return (
-    <div className="space-y-7">
+    <div className="space-y-12 sm:space-y-14">
       {/* 01 — Institutional Framework & Competencies */}
       <ScrollReveal>
         <section id="immersion-pedagogy" className="surface-card scroll-mt-28 rounded-[28px] p-6 sm:p-8">
@@ -179,12 +184,21 @@ export const ImmersionProgrammeModules: React.FC = () => {
           </div>
 
           <div className="mt-5 grid gap-3.5 sm:grid-cols-2 lg:grid-cols-4">
-            {FRAMEWORK_PILLARS.map((pillar) => (
-              <div
+            {FRAMEWORK_PILLARS.map((pillar, idx) => (
+              <motion.div
                 key={pillar.num}
-                className="rounded-2xl border border-[var(--border-subtle)] bg-[#FFF8F5]/80 p-4"
+                initial={{ opacity: 0, y: 18 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, amount: 0.2 }}
+                whileHover={{ y: -4, scale: 1.015 }}
+                transition={{
+                  duration: 0.35,
+                  delay: idx * 0.06,
+                  ease: [0.22, 1, 0.36, 1],
+                }}
+                className="group rounded-2xl border border-[var(--border-subtle)] bg-[#FFF8F5]/85 p-4 transition-colors duration-200 hover:border-[#6D4AFF]/40 hover:bg-[#FAF6FF] hover:shadow-[0_10px_24px_rgba(109,74,255,0.08)]"
               >
-                <span className="font-mono-tech text-[11px] font-bold text-[#9075E8]">
+                <span className="inline-block font-mono-tech text-[11px] font-bold text-[#9075E8] transition-transform duration-200 group-hover:scale-110">
                   {pillar.num}
                 </span>
                 <h3 className="mt-1 font-display text-sm font-bold text-[#29253B]">
@@ -193,7 +207,7 @@ export const ImmersionProgrammeModules: React.FC = () => {
                 <p className="mt-1 text-xs leading-relaxed text-[#777386]">
                   {pillar.detail}
                 </p>
-              </div>
+              </motion.div>
             ))}
           </div>
 
@@ -207,14 +221,23 @@ export const ImmersionProgrammeModules: React.FC = () => {
               </span>
             </div>
             <div className="mt-3 grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
-              {CORE_COMPETENCIES.map((comp) => (
-                <div
+              {CORE_COMPETENCIES.map((comp, idx) => (
+                <motion.div
                   key={comp}
-                  className="flex items-center gap-2 rounded-xl border border-[var(--border-subtle)] bg-white/85 px-3 py-2 text-xs font-medium text-[#29253B]"
+                  initial={{ opacity: 0, scale: 0.94 }}
+                  whileInView={{ opacity: 1, scale: 1 }}
+                  viewport={{ once: true, amount: 0.15 }}
+                  whileHover={{ y: -2, scale: 1.02 }}
+                  transition={{
+                    duration: 0.28,
+                    delay: idx * 0.025,
+                    ease: [0.22, 1, 0.36, 1],
+                  }}
+                  className="group flex items-center gap-2 rounded-xl border border-[var(--border-subtle)] bg-white/90 px-3 py-2 text-xs font-medium text-[#29253B] transition-colors duration-200 hover:border-[#6D4AFF]/45 hover:bg-[#F5F0FF] hover:shadow-xs"
                 >
-                  <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#58B8A2]" />
+                  <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#58B8A2] transition-transform duration-200 group-hover:scale-150 group-hover:bg-[#6D4AFF]" />
                   <span className="truncate">{comp}</span>
-                </div>
+                </motion.div>
               ))}
             </div>
           </div>
@@ -240,10 +263,19 @@ export const ImmersionProgrammeModules: React.FC = () => {
           </div>
 
           <div className="mt-5 grid gap-3.5 sm:grid-cols-2">
-            {HIGH_ACCOUNTABILITY_STAGES.map((stage) => (
-              <div
+            {HIGH_ACCOUNTABILITY_STAGES.map((stage, idx) => (
+              <motion.div
                 key={stage.title}
-                className="rounded-2xl border border-[var(--border-subtle)] bg-[#FFF8F5]/80 p-4"
+                initial={{ opacity: 0, x: idx % 2 === 0 ? -16 : 16 }}
+                whileInView={{ opacity: 1, x: 0 }}
+                viewport={{ once: true, amount: 0.2 }}
+                whileHover={{ y: -4, scale: 1.01 }}
+                transition={{
+                  duration: 0.36,
+                  delay: idx * 0.06,
+                  ease: [0.22, 1, 0.36, 1],
+                }}
+                className="rounded-2xl border border-[var(--border-subtle)] bg-[#FFF8F5]/85 p-4 transition-colors duration-200 hover:border-[#6D4AFF]/45 hover:bg-[#FAF6FF] hover:shadow-[0_10px_24px_rgba(109,74,255,0.08)]"
               >
                 <h3 className="font-display text-sm font-bold text-[#29253B]">
                   {stage.title}
@@ -251,12 +283,18 @@ export const ImmersionProgrammeModules: React.FC = () => {
                 <p className="mt-1 text-xs leading-relaxed text-[#777386]">
                   {stage.detail}
                 </p>
-              </div>
+              </motion.div>
             ))}
           </div>
 
           {/* Individual Tracking & InteractUp Credits */}
-          <div className="mt-5 rounded-2xl border border-[#171815]/12 bg-gradient-to-br from-[#F5F0FF] via-[#FAF8F4] to-[#E9F9F1] p-5">
+          <motion.div
+            initial={{ opacity: 0, y: 16 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.2 }}
+            transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
+            className="mt-5 rounded-2xl border border-[#171815]/12 bg-gradient-to-br from-[#F5F0FF] via-[#FAF8F4] to-[#E9F9F1] p-5"
+          >
             <div className="grid gap-5 lg:grid-cols-[1.05fr_1.2fr] lg:items-center">
               <div>
                 <span className="inline-flex items-center gap-1.5 font-mono-tech text-[10px] font-semibold uppercase tracking-[0.12em] text-[#6D4AFF]">
@@ -272,17 +310,26 @@ export const ImmersionProgrammeModules: React.FC = () => {
               </div>
 
               <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-                {INTERACTUP_CREDITS_METRICS.map((metric) => (
-                  <div
+                {INTERACTUP_CREDITS_METRICS.map((metric, idx) => (
+                  <motion.div
                     key={metric}
-                    className="rounded-xl border border-[rgba(23,24,21,0.10)] bg-white/90 px-3 py-2.5 text-[11px] font-semibold leading-snug text-[#29253B]"
+                    initial={{ opacity: 0, scale: 0.92 }}
+                    whileInView={{ opacity: 1, scale: 1 }}
+                    viewport={{ once: true, amount: 0.15 }}
+                    whileHover={{ y: -3, scale: 1.03 }}
+                    transition={{
+                      duration: 0.28,
+                      delay: idx * 0.03,
+                      ease: [0.22, 1, 0.36, 1],
+                    }}
+                    className="rounded-xl border border-[rgba(23,24,21,0.10)] bg-white/95 px-3 py-2.5 text-[11px] font-semibold leading-snug text-[#29253B] transition-colors duration-200 hover:border-[#6D4AFF]/45 hover:bg-[#F5F0FF] hover:shadow-xs"
                   >
                     {metric}
-                  </div>
+                  </motion.div>
                 ))}
               </div>
             </div>
-          </div>
+          </motion.div>
         </section>
       </ScrollReveal>
 
@@ -303,20 +350,37 @@ export const ImmersionProgrammeModules: React.FC = () => {
               </p>
 
               <div className="mt-4 grid gap-2 sm:grid-cols-2">
-                {MARKET_CHALLENGE_PILLARS.map((item) => (
-                  <div
+                {MARKET_CHALLENGE_PILLARS.map((item, idx) => (
+                  <motion.div
                     key={item}
-                    className="flex items-center gap-2 rounded-xl border border-[var(--border-subtle)] bg-[#FFF8F5]/80 px-3 py-2 text-xs font-medium text-[#29253B]"
+                    initial={{ opacity: 0, x: -12 }}
+                    whileInView={{ opacity: 1, x: 0 }}
+                    viewport={{ once: true, amount: 0.15 }}
+                    whileHover={{ x: 3 }}
+                    transition={{
+                      duration: 0.28,
+                      delay: idx * 0.04,
+                      ease: [0.22, 1, 0.36, 1],
+                    }}
+                    className="flex items-center gap-2 rounded-xl border border-[var(--border-subtle)] bg-[#FFF8F5]/85 px-3 py-2 text-xs font-medium text-[#29253B] transition-colors hover:border-[#58B8A2]/50 hover:bg-[#F2FBF7]"
                   >
                     <Check className="h-3.5 w-3.5 shrink-0 text-[#58B8A2]" />
                     <span>{item}</span>
-                  </div>
+                  </motion.div>
                 ))}
               </div>
             </div>
 
-            <div className="rounded-2xl border border-[#171815]/10 bg-gradient-to-br from-[#F8DCC7] via-[#FAF8F4] to-[#E5D8FF] p-5">
-              <span className="font-mono-tech text-[10px] font-semibold uppercase tracking-[0.12em] text-[#171815]/65">
+            <motion.div
+              initial={{ opacity: 0, scale: 0.96, y: 12 }}
+              whileInView={{ opacity: 1, scale: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.2 }}
+              whileHover={{ y: -4, scale: 1.015 }}
+              transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
+              className="rounded-2xl border border-[#171815]/10 bg-gradient-to-br from-[#F8DCC7] via-[#FAF8F4] to-[#E5D8FF] p-5 shadow-xs transition-shadow hover:shadow-[0_14px_30px_rgba(109,74,255,0.12)]"
+            >
+              <span className="inline-flex items-center gap-1.5 font-mono-tech text-[10px] font-semibold uppercase tracking-[0.12em] text-[#171815]/70">
+                <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-[#6D4AFF]" />
                 On-Ground Cohort Sprint
               </span>
               <p className="mt-2 font-display text-lg font-bold text-[#171815]">
@@ -325,7 +389,7 @@ export const ImmersionProgrammeModules: React.FC = () => {
               <p className="mt-1.5 text-xs leading-relaxed text-[#171815]/75">
                 Students step outside lecture halls into real Delhi commercial hubs, returning with verified customer insights and P&L debriefs.
               </p>
-            </div>
+            </motion.div>
           </div>
 
           {/* Interactive 10 Curated Mind Games */}
@@ -445,22 +509,30 @@ export const ImmersionProgrammeModules: React.FC = () => {
             </div>
           </div>
 
-          <div className="mt-5 grid gap-3.5 sm:grid-cols-2">
+          <div className="mt-6 grid gap-4.5 sm:grid-cols-2">
             {visibleLandmarks.map((spot, idx) => (
               <motion.button
                 key={spot.title}
                 type="button"
                 layout
-                initial={{ opacity: 0, y: 12, scale: 0.98 }}
-                animate={{ opacity: 1, y: 0, scale: 1 }}
+                initial={{ opacity: 0, y: 16, scale: 0.96 }}
+                whileInView={{ opacity: 1, y: 0, scale: 1 }}
+                viewport={{ once: true, amount: 0.1 }}
+                whileHover={{ y: -4, scale: 1.015 }}
                 transition={{
-                  duration: 0.28,
-                  delay: Math.min(idx * 0.03, 0.18),
+                  duration: 0.32,
+                  delay: Math.min((idx % 6) * 0.04, 0.2),
                   ease: [0.22, 1, 0.36, 1],
                 }}
-                onClick={() => {
+                onClick={(e) => {
+                  const rect = e.currentTarget.getBoundingClientRect();
+                  setLandmarkOrigin({
+                    x: rect.left + rect.width / 2 - window.innerWidth / 2,
+                    y: rect.top + rect.height / 2 - window.innerHeight / 2,
+                  });
                   playSound('magicUp');
                   setLandmarkDir(0);
+                  setLandmarkBurstKey((k) => k + 1);
                   setActiveLandmarkIdx(idx);
                 }}
                 className={`group flex flex-col gap-3 rounded-2xl border p-3.5 text-left transition-all hover:-translate-y-0.5 hover:shadow-md sm:flex-row sm:items-center ${LANDMARK_CARD_BG[spot.accent]} ${
@@ -671,10 +743,10 @@ export const ImmersionProgrammeModules: React.FC = () => {
                       </motion.span>
                     </div>
                     <div className="relative mt-2.5 flex items-center">
-                      {/* Magical Aurora Track Fill */}
+                      {/* Instant 1:1 Magical Aurora Track Fill (no CSS lag) */}
                       <div className="pointer-events-none relative h-2.5 w-full overflow-hidden rounded-full bg-[#E6E0F5]">
                         <div
-                          className="h-full rounded-full transition-[width] duration-150 ease-out"
+                          className="h-full rounded-full"
                           style={{
                             width: `${((cohortSize - 20) / (150 - 20)) * 100}%`,
                             background:
@@ -690,26 +762,37 @@ export const ImmersionProgrammeModules: React.FC = () => {
                         value={cohortSize}
                         onChange={(e) => handleCohortChange(Number(e.target.value))}
                         aria-label="Cohort Size"
-                        className="absolute inset-0 h-full w-full cursor-pointer opacity-0"
+                        className="absolute inset-0 z-10 h-full w-full cursor-pointer opacity-0"
                       />
-                      {/* Glowing Magical Thumb */}
+                      {/* Instant 1:1 Glowing Magical Thumb + Pulsing Aura */}
                       <div
-                        className="pointer-events-none absolute top-1/2 h-5 w-5 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-white bg-[#6D4AFF] shadow-[0_0_14px_rgba(109,74,255,0.65)] transition-[left] duration-150 ease-out"
+                        className="pointer-events-none absolute top-1/2 -translate-x-1/2 -translate-y-1/2"
                         style={{ left: `${((cohortSize - 20) / (150 - 20)) * 100}%` }}
-                      />
+                      >
+                        <span className="absolute -inset-1.5 animate-pulse rounded-full bg-[#6D4AFF]/25" />
+                        <div className="relative h-5 w-5 rounded-full border-2 border-white bg-[#6D4AFF] shadow-[0_0_16px_rgba(109,74,255,0.75)]" />
+                      </div>
                       {/* Floating Sparkles */}
                       <AnimatePresence>
                         {magicSparks
                           .filter((s) => s.target === 'cohort')
-                          .map((s) => (
+                          .map((s, idx) => (
                             <motion.span
                               key={s.id}
-                              initial={{ opacity: 1, scale: 0.5, x: 0, y: 0 }}
-                              animate={{ opacity: 0, scale: 1.25, x: s.dx, y: s.dy }}
+                              initial={{ opacity: 1, scale: 0.5, x: 0, y: 0, rotate: 0 }}
+                              animate={{
+                                opacity: 0,
+                                scale: 1.4,
+                                x: s.dx,
+                                y: s.dy,
+                                rotate: idx % 2 === 0 ? 120 : -120,
+                              }}
                               exit={{ opacity: 0 }}
-                              transition={{ duration: 0.48, ease: 'easeOut' }}
+                              transition={{ duration: 0.52, ease: 'easeOut' }}
                               style={{ left: `${s.pct}%`, backgroundColor: s.color }}
-                              className="pointer-events-none absolute top-1/2 h-2 w-2 -translate-x-1/2 -translate-y-1/2 rounded-full shadow-sm"
+                              className={`pointer-events-none absolute top-1/2 h-2 w-2 -translate-x-1/2 -translate-y-1/2 shadow-sm ${
+                                idx % 2 === 0 ? 'rounded-[2px]' : 'rounded-full'
+                              }`}
                             />
                           ))}
                       </AnimatePresence>
@@ -731,10 +814,10 @@ export const ImmersionProgrammeModules: React.FC = () => {
                       </motion.span>
                     </div>
                     <div className="relative mt-2.5 flex items-center">
-                      {/* Magical Aurora Track Fill */}
+                      {/* Instant 1:1 Magical Aurora Track Fill (no CSS lag) */}
                       <div className="pointer-events-none relative h-2.5 w-full overflow-hidden rounded-full bg-[#E6E0F5]">
                         <div
-                          className="h-full rounded-full transition-[width] duration-150 ease-out"
+                          className="h-full rounded-full"
                           style={{
                             width: `${((durationDays - 2) / (7 - 2)) * 100}%`,
                             background:
@@ -750,26 +833,37 @@ export const ImmersionProgrammeModules: React.FC = () => {
                         value={durationDays}
                         onChange={(e) => handleDurationChange(Number(e.target.value))}
                         aria-label="Immersion Duration"
-                        className="absolute inset-0 h-full w-full cursor-pointer opacity-0"
+                        className="absolute inset-0 z-10 h-full w-full cursor-pointer opacity-0"
                       />
-                      {/* Glowing Magical Thumb */}
+                      {/* Instant 1:1 Glowing Magical Thumb + Pulsing Aura */}
                       <div
-                        className="pointer-events-none absolute top-1/2 h-5 w-5 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-white bg-[#6D4AFF] shadow-[0_0_14px_rgba(109,74,255,0.65)] transition-[left] duration-150 ease-out"
+                        className="pointer-events-none absolute top-1/2 -translate-x-1/2 -translate-y-1/2"
                         style={{ left: `${((durationDays - 2) / (7 - 2)) * 100}%` }}
-                      />
+                      >
+                        <span className="absolute -inset-1.5 animate-pulse rounded-full bg-[#6D4AFF]/25" />
+                        <div className="relative h-5 w-5 rounded-full border-2 border-white bg-[#6D4AFF] shadow-[0_0_16px_rgba(109,74,255,0.75)]" />
+                      </div>
                       {/* Floating Sparkles */}
                       <AnimatePresence>
                         {magicSparks
                           .filter((s) => s.target === 'duration')
-                          .map((s) => (
+                          .map((s, idx) => (
                             <motion.span
                               key={s.id}
-                              initial={{ opacity: 1, scale: 0.5, x: 0, y: 0 }}
-                              animate={{ opacity: 0, scale: 1.25, x: s.dx, y: s.dy }}
+                              initial={{ opacity: 1, scale: 0.5, x: 0, y: 0, rotate: 0 }}
+                              animate={{
+                                opacity: 0,
+                                scale: 1.4,
+                                x: s.dx,
+                                y: s.dy,
+                                rotate: idx % 2 === 0 ? 120 : -120,
+                              }}
                               exit={{ opacity: 0 }}
-                              transition={{ duration: 0.48, ease: 'easeOut' }}
+                              transition={{ duration: 0.52, ease: 'easeOut' }}
                               style={{ left: `${s.pct}%`, backgroundColor: s.color }}
-                              className="pointer-events-none absolute top-1/2 h-2 w-2 -translate-x-1/2 -translate-y-1/2 rounded-full shadow-sm"
+                              className={`pointer-events-none absolute top-1/2 h-2 w-2 -translate-x-1/2 -translate-y-1/2 shadow-sm ${
+                                idx % 2 === 0 ? 'rounded-[2px]' : 'rounded-full'
+                              }`}
                             />
                           ))}
                       </AnimatePresence>
@@ -897,51 +991,107 @@ export const ImmersionProgrammeModules: React.FC = () => {
                 <motion.div
                   key="landmark-modal-shell"
                   initial={{
-                    opacity: 0,
-                    scale: 0.82,
-                    y: 28,
-                    boxShadow: '0 0 0 3px rgba(109, 74, 255, 0.45), 0 28px 60px rgba(23, 24, 21, 0.35)',
+                    opacity: 0.2,
+                    x: landmarkOrigin.x,
+                    y: landmarkOrigin.y,
+                    scale: 0.24,
+                    boxShadow: '0 0 0 4px rgba(109, 74, 255, 0.5), 0 32px 70px rgba(109, 74, 255, 0.28)',
                   }}
                   animate={{
                     opacity: 1,
-                    scale: 1,
+                    x: 0,
                     y: 0,
-                    boxShadow: '0 0 0 0px rgba(109, 74, 255, 0), 0 25px 50px -12px rgba(0, 0, 0, 0.25)',
+                    scale: 1,
+                    boxShadow: '0 0 0 0px rgba(109, 74, 255, 0), 0 28px 60px -12px rgba(23, 24, 21, 0.28)',
                   }}
-                  exit={{ opacity: 0, scale: 0.88, y: 18 }}
-                  transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
+                  exit={{
+                    opacity: 0,
+                    x: landmarkOrigin.x,
+                    y: landmarkOrigin.y,
+                    scale: 0.22,
+                  }}
+                  transition={{ duration: 0.46, ease: [0.22, 1, 0.36, 1] }}
                   onClick={(e) => e.stopPropagation()}
-                  className="relative w-full max-w-2xl overflow-hidden rounded-[28px] border border-white/25 bg-[#FAF8F4]"
+                  className="relative w-full max-w-2xl overflow-hidden rounded-[28px] border border-white/40 bg-[#FAF8F4]"
                 >
-                  <AnimatePresence mode="wait" custom={landmarkDir}>
-                    <motion.div
-                      key={DELHI_LANDMARKS[activeLandmarkIdx].title}
-                      custom={landmarkDir}
-                      variants={{
-                        enter: (dir: number) =>
-                          dir === 0
-                            ? { opacity: 0, x: 0, scale: 0.94 }
-                            : { opacity: 0, x: dir > 0 ? 56 : -56, scale: 0.97 },
-                        center: { opacity: 1, x: 0, scale: 1 },
-                        exit: (dir: number) => ({
-                          opacity: 0,
-                          x: dir >= 0 ? -56 : 56,
-                          scale: 0.97,
-                        }),
-                      }}
-                      initial="enter"
-                      animate="center"
-                      exit="exit"
-                      transition={{ duration: 0.32, ease: [0.22, 1, 0.36, 1] }}
-                    >
+                  {/* Magical Aurora Burst Ring on Open / Next / Prev */}
+                  <motion.div
+                    key={`aurora-${landmarkBurstKey}`}
+                    initial={{ scale: 0.65, opacity: 0.75 }}
+                    animate={{ scale: 1.55, opacity: 0 }}
+                    transition={{ duration: 0.65, ease: 'easeOut' }}
+                    className="pointer-events-none absolute -inset-4 z-30 rounded-[36px] border-2 border-[#6D4AFF]/55"
+                  />
+
+                  <div style={{ perspective: 1600 }} className="relative overflow-hidden">
+                    <AnimatePresence mode="wait" custom={landmarkDir}>
+                      <motion.div
+                        key={DELHI_LANDMARKS[activeLandmarkIdx].title}
+                        custom={landmarkDir}
+                        variants={{
+                          enter: (dir: number) =>
+                            dir === 0
+                              ? {
+                                  opacity: 0,
+                                  rotateY: -24,
+                                  scale: 0.94,
+                                  transformOrigin: 'left center',
+                                }
+                              : dir > 0
+                              ? {
+                                  opacity: 0,
+                                  rotateY: 76,
+                                  scale: 0.95,
+                                  transformOrigin: 'right center',
+                                }
+                              : {
+                                  opacity: 0,
+                                  rotateY: -76,
+                                  scale: 0.95,
+                                  transformOrigin: 'left center',
+                                },
+                          center: {
+                            opacity: 1,
+                            rotateY: 0,
+                            scale: 1,
+                            transformOrigin: 'center center',
+                          },
+                          exit: (dir: number) =>
+                            dir >= 0
+                              ? {
+                                  opacity: 0,
+                                  rotateY: -84,
+                                  scale: 0.95,
+                                  transformOrigin: 'left center',
+                                }
+                              : {
+                                  opacity: 0,
+                                  rotateY: 84,
+                                  scale: 0.95,
+                                  transformOrigin: 'right center',
+                                },
+                        }}
+                        initial="enter"
+                        animate="center"
+                        exit="exit"
+                        transition={{ duration: 0.36, ease: [0.22, 1, 0.36, 1] }}
+                        style={{ transformStyle: 'preserve-3d', backfaceVisibility: 'hidden' }}
+                      >
                       <div className="relative h-64 w-full overflow-hidden bg-[#F2EFE8] sm:h-80">
                         <motion.img
-                          initial={{ scale: 1.07 }}
+                          initial={{ scale: 1.09 }}
                           animate={{ scale: 1 }}
-                          transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+                          transition={{ duration: 0.52, ease: [0.22, 1, 0.36, 1] }}
                           src={DELHI_LANDMARKS[activeLandmarkIdx].imageUrl}
                           alt={DELHI_LANDMARKS[activeLandmarkIdx].title}
                           className="h-full w-full object-cover"
+                        />
+                        {/* Soft Magical Pastel Shimmer Sweep */}
+                        <motion.div
+                          initial={{ x: '-100%', opacity: 0.55 }}
+                          animate={{ x: '200%', opacity: 0 }}
+                          transition={{ duration: 0.75, ease: 'easeOut' }}
+                          className="pointer-events-none absolute inset-y-0 w-1/2 -skew-x-12 bg-gradient-to-r from-transparent via-white/45 to-transparent"
                         />
                         <button
                           type="button"
@@ -950,14 +1100,19 @@ export const ImmersionProgrammeModules: React.FC = () => {
                             setActiveLandmarkIdx(null);
                           }}
                           aria-label="Close landmark preview"
-                          className="absolute right-3.5 top-3.5 flex h-9 w-9 items-center justify-center rounded-full bg-[#171815]/80 text-white transition-colors hover:bg-[#171815]"
+                          className="absolute right-3.5 top-3.5 flex h-9 w-9 items-center justify-center rounded-full bg-[#171815]/80 text-white transition-transform hover:scale-105 hover:bg-[#171815]"
                         >
                           <X className="h-4 w-4" />
                         </button>
-                        <span className="absolute bottom-3 left-3.5 inline-flex items-center gap-1.5 rounded-full bg-[#FAF8F4]/95 px-3 py-1 font-mono-tech text-[10px] font-semibold uppercase tracking-[0.08em] text-[#171815] shadow-xs">
+                        <motion.span
+                          initial={{ opacity: 0, y: 8 }}
+                          animate={{ opacity: 1, y: 0 }}
+                          transition={{ duration: 0.32, delay: 0.1 }}
+                          className="absolute bottom-3 left-3.5 inline-flex items-center gap-1.5 rounded-full bg-[#FAF8F4]/95 px-3 py-1 font-mono-tech text-[10px] font-semibold uppercase tracking-[0.08em] text-[#171815] shadow-xs"
+                        >
                           <MapPin className="h-3 w-3 text-[#6D4AFF]" />
                           {DELHI_LANDMARKS[activeLandmarkIdx].location}
-                        </span>
+                        </motion.span>
                       </div>
 
                       <div className="p-5 sm:p-6">
@@ -973,6 +1128,7 @@ export const ImmersionProgrammeModules: React.FC = () => {
                       </div>
                     </motion.div>
                   </AnimatePresence>
+                  </div>
 
                   <div className="px-5 pb-5 sm:px-6 sm:pb-6">
                     <div className="flex items-center justify-between border-t border-[rgba(23,24,21,0.08)] pt-4">
@@ -985,6 +1141,7 @@ export const ImmersionProgrammeModules: React.FC = () => {
                           onClick={() => {
                             playSound('magicDown');
                             setLandmarkDir(-1);
+                            setLandmarkBurstKey((k) => k + 1);
                             setActiveLandmarkIdx(
                               (activeLandmarkIdx - 1 + DELHI_LANDMARKS.length) %
                                 DELHI_LANDMARKS.length
@@ -1000,6 +1157,7 @@ export const ImmersionProgrammeModules: React.FC = () => {
                           onClick={() => {
                             playSound('magicUp');
                             setLandmarkDir(1);
+                            setLandmarkBurstKey((k) => k + 1);
                             setActiveLandmarkIdx(
                               (activeLandmarkIdx + 1) % DELHI_LANDMARKS.length
                             );

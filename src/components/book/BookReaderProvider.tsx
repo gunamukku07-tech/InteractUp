@@ -28,7 +28,8 @@ interface BookReaderContextValue {
   openBook: (
     sectionId: string,
     card: DestinationCardItem,
-    originEl?: HTMLElement | null
+    originEl?: HTMLElement | null,
+    presentationOverride?: 'book' | 'scroll'
   ) => void;
   closeBook: () => void;
 }
@@ -60,7 +61,8 @@ export const BookReaderProvider: React.FC<{ children: React.ReactNode }> = ({
     (
       sectionId: string,
       card: DestinationCardItem,
-      originEl?: HTMLElement | null
+      originEl?: HTMLElement | null,
+      presentationOverride?: 'book' | 'scroll'
     ) => {
       if (activeBook && phase !== 'open') return;
       const rect = originEl?.getBoundingClientRect();
@@ -74,7 +76,10 @@ export const BookReaderProvider: React.FC<{ children: React.ReactNode }> = ({
             }
           : null
       );
-      const book = getBookForCard(sectionId, card);
+      const baseBook = getBookForCard(sectionId, card);
+      const book = presentationOverride
+        ? { ...baseBook, presentation: presentationOverride }
+        : baseBook;
       playSound(book.presentation === 'scroll' ? 'scrollOpen' : 'modalOpen');
       setActiveBook(book);
       setSpreadIdx(0);

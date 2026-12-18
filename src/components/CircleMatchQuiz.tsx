@@ -1,5 +1,4 @@
 import React, { useMemo, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
   ArrowLeft,
@@ -241,7 +240,6 @@ const PEER_BUILDERS = [
 export const CircleMatchQuiz: React.FC = () => {
   const { playSound } = useSound();
   const { redirectWithVortex } = useVortexRedirect();
-  const navigate = useNavigate();
   const [stepIdx, setStepIdx] = useState(0);
   const [direction, setDirection] = useState<1 | -1>(1);
   const [answers, setAnswers] = useState<Record<number, QuizOption>>({});
@@ -502,18 +500,6 @@ export const CircleMatchQuiz: React.FC = () => {
                             ) : (
                               <span>Quick Register</span>
                             )}
-                          </button>
-
-                          <button
-                            type="button"
-                            onClick={() => {
-                              playSound('tabSwitch');
-                              navigate(item.route);
-                            }}
-                            className="inline-flex items-center gap-1 rounded-lg border border-[#171815]/20 bg-white/85 px-3.5 py-2 text-xs font-semibold text-[#171815] transition-colors hover:border-[#171815]"
-                          >
-                            <span>Explore Space</span>
-                            <ArrowRight className="h-3 w-3" />
                           </button>
                         </div>
                       </motion.div>

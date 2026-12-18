@@ -126,8 +126,8 @@ export const CustomCursor: React.FC = () => {
       const dt = Math.min(0.05, Math.max(0.001, (now - lastTime) / 1000));
       lastTime = now;
 
-      // Frame-rate independent exponential smoothing (snappy & fluid)
-      const posFactor = 1 - Math.exp(-30 * dt);
+      // Frame-rate independent exponential smoothing (ultra-snappy 1:1 tracking)
+      const posFactor = 1 - Math.exp(-48 * dt);
       ringX += (mouseX - ringX) * posFactor;
       ringY += (mouseY - ringY) * posFactor;
 

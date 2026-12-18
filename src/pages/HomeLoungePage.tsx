@@ -1,5 +1,4 @@
 import React, { Suspense, lazy, useEffect, useRef, useState } from 'react';
-import { Link } from 'react-router-dom';
 import { motion, useReducedMotion } from 'framer-motion';
 import {
   ArrowDown,
@@ -14,7 +13,7 @@ import {
 import { NAV_DESTINATIONS } from '../config/navigation';
 import { DESTINATION_CONTENT } from '../config/destinationContent';
 import { WHATSAPP_GROUP_URL } from '../config/externalLinks';
-import { useIconSoundManager, useSound } from '../controllers/SoundController';
+import { useIconSoundManager } from '../controllers/SoundController';
 import { useVortexRedirect } from '../controllers/VortexRedirectController';
 import { HeroOrbitalScene } from '../components/HeroOrbitalScene';
 import { ThreeSceneVisual } from '../components/ThreeSceneVisual';
@@ -95,7 +94,6 @@ const easeInCubic = (t: number) => t * t * t;
 const clamp01 = (v: number) => Math.max(0, Math.min(1, v));
 
 export const HomeLoungePage: React.FC = () => {
-  const { playSound } = useSound();
   const { redirectWithVortex } = useVortexRedirect();
   const { playIconSound } = useIconSoundManager();
   const { openBook } = useBookReader();
@@ -432,15 +430,22 @@ export const HomeLoungePage: React.FC = () => {
             {/* Action Row: Outlined CTAs + 2-line Caption */}
             <div className="mt-9 flex flex-wrap items-center gap-4 sm:gap-6">
               <div className="flex flex-wrap items-center gap-3">
-                <Link
-                  ref={primaryCtaRef}
-                  to="/circle-matches"
-                  onClick={() => playIconSound('circle-matches')}
+                <button
+                  type="button"
+                  ref={(el) => {
+                    primaryCtaRef.current = el as unknown as HTMLAnchorElement | null;
+                  }}
+                  onClick={() => {
+                    playIconSound('circle-matches');
+                    document
+                      .getElementById('home-ecosystem-section')
+                      ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                  }}
                   className="inline-flex h-[52px] items-center gap-2 rounded-lg border-[1.4px] border-[#171815] bg-transparent px-5 text-sm font-medium text-[#171815] transition-colors duration-200 hover:bg-[#171815] hover:text-[#FAF8F4] data-[active-fill=true]:bg-[#171815] data-[active-fill=true]:text-[#FAF8F4]"
                 >
                   <Orbit className="h-4 w-4" />
-                  <span>Find Your Circle</span>
-                </Link>
+                  <span>Explore Circles</span>
+                </button>
 
                 <button
                   type="button"
@@ -804,7 +809,10 @@ export const HomeLoungePage: React.FC = () => {
       {/* ================================================================
           3. INITIATIVES BENTO + INTERACTIVE 3D CRYSTAL SPOTLIGHT
          ================================================================ */}
-      <section className="mx-auto max-w-6xl px-5 pb-14 sm:px-10 lg:px-14">
+      <section
+        id="home-ecosystem-section"
+        className="mx-auto max-w-6xl px-5 pb-14 sm:px-10 lg:px-14"
+      >
         <ScrollReveal>
           <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
             <div>
@@ -815,14 +823,9 @@ export const HomeLoungePage: React.FC = () => {
                 Explore the InteractUp Ecosystem
               </h2>
             </div>
-            <Link
-              to="/immersion"
-              onClick={() => playIconSound('immersion')}
-              className="inline-flex items-center gap-1.5 text-xs font-medium text-[#171815] underline-offset-4 hover:underline"
-            >
-              <span>View Immersion Labs</span>
-              <ArrowUpRight className="h-3.5 w-3.5" />
-            </Link>
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-[rgba(23,24,21,0.12)] bg-[#FAF8F4] px-3 py-1 text-xs font-medium text-[#171815]">
+              <span>42 Active Campus Chapters</span>
+            </span>
           </div>
 
           <div className="grid gap-5 lg:grid-cols-[1.3fr_1fr]">
@@ -878,17 +881,10 @@ export const HomeLoungePage: React.FC = () => {
                 <span className="text-xs font-medium text-[#77766F]">
                   {featured.meta}
                 </span>
-                <Link
-                  to="/streak-arena"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    playIconSound('streak-arena');
-                  }}
-                  className="inline-flex items-center gap-1.5 text-xs font-medium text-[#171815] hover:underline"
-                >
-                  <span>Open Streak Arena</span>
+                <span className="inline-flex items-center gap-1.5 text-xs font-medium text-[#171815]">
+                  <span>Read Story</span>
                   <AnimatedActionIcon kind="arrow" size={14} />
-                </Link>
+                </span>
               </div>
             </div>
 
@@ -929,17 +925,10 @@ export const HomeLoungePage: React.FC = () => {
                         {card.subtitle}
                       </p>
                     </div>
-                    <Link
-                      to={i === 0 ? '/speak-booth' : '/circle-matches'}
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        playIconSound(i === 0 ? 'speak-booth' : 'circle-matches');
-                      }}
-                      className="mt-4 inline-flex items-center gap-1 text-xs font-medium text-[#171815] hover:underline"
-                    >
-                      <span>Open space</span>
+                    <span className="mt-4 inline-flex items-center gap-1 text-xs font-medium text-[#171815]">
+                      <span>Read Story</span>
                       <ArrowUpRight className="h-3.5 w-3.5" />
-                    </Link>
+                    </span>
                   </div>
                 ))}
               </div>
@@ -986,10 +975,8 @@ export const HomeLoungePage: React.FC = () => {
                     tint: 'bg-[#E9E0FF]/55',
                   },
                 ].map((item) => (
-                  <Link
+                  <div
                     key={item.title}
-                    to={item.to}
-                    onClick={() => playSound('navClick')}
                     className={`group flex flex-col justify-between rounded-2xl border border-[rgba(23,24,21,0.10)] p-5 transition-all duration-300 hover:-translate-y-1 hover:border-[rgba(23,24,21,0.24)] hover:shadow-[0_10px_24px_rgba(23,24,21,0.06)] ${item.tint}`}
                   >
                     <span className="relative flex h-10 w-10 items-center justify-center overflow-hidden rounded-xl border border-[rgba(23,24,21,0.10)] bg-white text-[#171815] shadow-xs transition-all duration-300 group-hover:border-[#7957E8]/35 group-hover:shadow-[0_4px_14px_rgba(121,87,232,0.18)]">
@@ -1107,7 +1094,7 @@ export const HomeLoungePage: React.FC = () => {
                         {item.desc}
                       </p>
                     </div>
-                  </Link>
+                  </div>
                 ))}
               </div>
             </div>
@@ -1150,14 +1137,12 @@ export const HomeLoungePage: React.FC = () => {
 
             <div className="flex flex-wrap gap-2">
               {NAV_DESTINATIONS.slice(1, 7).map((dest) => (
-                <Link
+                <span
                   key={dest.id}
-                  to={dest.path}
-                  onClick={() => playIconSound(dest.id)}
-                  className="rounded-lg border border-white/15 px-3 py-1.5 text-xs font-medium text-white/80 transition-colors hover:border-white hover:bg-white hover:text-[#171815]"
+                  className="rounded-lg border border-white/15 px-3 py-1.5 text-xs font-medium text-white/80"
                 >
                   {dest.label}
-                </Link>
+                </span>
               ))}
             </div>
           </div>

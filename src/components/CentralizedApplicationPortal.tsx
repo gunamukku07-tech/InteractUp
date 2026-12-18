@@ -1,6 +1,5 @@
-import React from 'react';
-import { useNavigate } from 'react-router-dom';
-import { ArrowUpRight, ExternalLink } from 'lucide-react';
+import React, { useState } from 'react';
+import { ArrowUpRight, Check, ExternalLink } from 'lucide-react';
 import {
   EXTERNAL_APPLICATION_LINKS,
   type ExternalApplicationConfig,
@@ -225,9 +224,9 @@ interface CentralizedApplicationPortalProps {
 export const CentralizedApplicationPortal: React.FC<
   CentralizedApplicationPortalProps
 > = ({ sectionId }) => {
-  const navigate = useNavigate();
   const { playSound } = useSound();
   const { redirectWithVortex } = useVortexRedirect();
+  const [selectedInfoId, setSelectedInfoId] = useState<string | null>(null);
 
   const keys = SECTION_OPPORTUNITIES[sectionId] ?? SECTION_OPPORTUNITIES['home-lounge'];
   const items = keys.map((k) => ALL_OPPORTUNITIES[k]).filter(Boolean);
@@ -248,8 +247,8 @@ export const CentralizedApplicationPortal: React.FC<
       return;
     }
 
-    playSound('navClick');
-    navigate(item.fallbackRoute);
+    playSound('actionSuccess');
+    setSelectedInfoId((prev) => (prev === item.id ? null : item.id));
   };
 
   return (
@@ -303,9 +302,13 @@ export const CentralizedApplicationPortal: React.FC<
                     onClick={() => handleAction(item)}
                     className="inline-flex w-full items-center justify-between rounded-lg border-[1.4px] border-[#171815] bg-transparent px-3.5 py-2 text-xs font-medium text-[#171815] transition-colors duration-200 hover:bg-[#171815] hover:text-[#FAF8F4]"
                   >
-                    <span>{item.ctaLabel}</span>
+                    <span>
+                      {selectedInfoId === item.id ? 'Included in Membership' : item.ctaLabel}
+                    </span>
                     {hasExternal ? (
                       <ExternalLink className="h-3.5 w-3.5" />
+                    ) : selectedInfoId === item.id ? (
+                      <Check className="h-3.5 w-3.5" />
                     ) : (
                       <ArrowUpRight className="h-3.5 w-3.5" />
                     )}

@@ -1,6 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { Link } from 'react-router-dom';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import {
   ArrowUpRight,
@@ -21,10 +20,13 @@ import {
 } from '../config/homeEcosystemData';
 import { OurImpactModal } from './OurImpactModal';
 import { CardEditorialIllustration } from './book/CardEditorialArt';
+import { useBookReader } from './book/BookReaderProvider';
 import { InteractiveCard } from './motion/InteractiveCard';
 import { ScrollReveal } from './motion/ScrollReveal';
 import { AnimatedActionIcon } from './icons/AnimatedActionIcon';
 import { useSound } from '../controllers/SoundController';
+import { useVortexRedirect } from '../controllers/VortexRedirectController';
+import { GOOGLE_FORM_URL } from '../config/externalLinks';
 
 const STATUS_BADGE_STYLE = {
   amber: 'border-[#F0C24B]/60 bg-[#FBE29D]/80 text-[#171815]',
@@ -46,6 +48,8 @@ const CARD_PASTEL_BG = {
 
 export const HomeLoungeEcosystemSections: React.FC = () => {
   const { playSound } = useSound();
+  const { redirectWithVortex } = useVortexRedirect();
+  const { openBook } = useBookReader();
   const reducedMotion = Boolean(useReducedMotion());
 
   const [compIndex, setCompIndex] = useState(0);
@@ -181,14 +185,20 @@ export const HomeLoungeEcosystemSections: React.FC = () => {
                     </p>
 
                     <div className="mt-5">
-                      <Link
-                        to={currentComp.routePath}
-                        onClick={() => playSound('importantAction')}
+                      <button
+                        type="button"
+                        onClick={() =>
+                          redirectWithVortex(
+                            GOOGLE_FORM_URL,
+                            'form',
+                            `Applying for ${currentComp.title}...`
+                          )
+                        }
                         className="inline-flex items-center gap-2 rounded-xl bg-[#171815] px-5 py-2.5 text-xs font-semibold uppercase tracking-[0.06em] text-white transition-colors hover:bg-[#6D4AFF]"
                       >
                         <span>Apply Now &amp; Register</span>
                         <ArrowUpRight className="h-3.5 w-3.5" />
-                      </Link>
+                      </button>
                     </div>
                   </motion.div>
                 </AnimatePresence>
@@ -360,21 +370,23 @@ export const HomeLoungeEcosystemSections: React.FC = () => {
               </div>
 
               <div className="mt-4 flex flex-wrap items-center gap-2.5">
-                <Link
-                  to="/startup-launch"
-                  onClick={() => playSound('importantAction')}
+                <button
+                  type="button"
+                  onClick={() =>
+                    redirectWithVortex(
+                      GOOGLE_FORM_URL,
+                      'form',
+                      'Opening Live Project Collaborations Form...'
+                    )
+                  }
                   className="inline-flex items-center gap-2 rounded-xl bg-[#171815] px-4 py-2.5 text-xs font-semibold uppercase tracking-[0.05em] text-white transition-colors hover:bg-[#6D4AFF]"
                 >
-                  <span>Explore Live Project Collaborations</span>
+                  <span>Apply for Live Project Collaborations</span>
                   <AnimatedActionIcon kind="arrow" size={12} />
-                </Link>
-                <Link
-                  to="/national-core-committee"
-                  onClick={() => playSound('tabSwitch')}
-                  className="inline-flex items-center gap-2 rounded-xl border border-[rgba(23,24,21,0.18)] bg-white px-4 py-2.5 text-xs font-semibold uppercase tracking-[0.05em] text-[#171815] transition-colors hover:border-[#171815]"
-                >
-                  Meet National Committees
-                </Link>
+                </button>
+                <span className="inline-flex items-center gap-2 rounded-xl border border-[rgba(23,24,21,0.14)] bg-white px-4 py-2.5 text-xs font-semibold uppercase tracking-[0.05em] text-[#171815]">
+                  42 Active City Chapters
+                </span>
               </div>
             </div>
 
@@ -478,14 +490,23 @@ export const HomeLoungeEcosystemSections: React.FC = () => {
 
           <div className="mt-7 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {filteredEcosystems.map((card) => (
-              <Link
-                key={card.id}
-                to={card.routePath}
-                onClick={() => playSound('importantAction')}
-                className="block h-full"
-              >
+              <div key={card.id} className="block h-full">
                 <InteractiveCard
-                  className={`group flex h-full flex-col justify-between gap-4 rounded-[24px] border p-5 shadow-[0_8px_24px_rgba(23,24,21,0.05)] ${
+                  onClick={(e) =>
+                    openBook(
+                      'home-lounge',
+                      {
+                        tag: card.category,
+                        title: card.title,
+                        subtitle: card.description,
+                        meta: card.badge,
+                        accent: card.accent,
+                      },
+                      e.currentTarget,
+                      'scroll'
+                    )
+                  }
+                  className={`group flex h-full cursor-pointer flex-col justify-between gap-4 rounded-[24px] border p-5 shadow-[0_8px_24px_rgba(23,24,21,0.05)] ${
                     CARD_PASTEL_BG[card.accent]
                   }`}
                 >
@@ -515,7 +536,7 @@ export const HomeLoungeEcosystemSections: React.FC = () => {
                     </span>
                   </div>
                 </InteractiveCard>
-              </Link>
+              </div>
             ))}
           </div>
 

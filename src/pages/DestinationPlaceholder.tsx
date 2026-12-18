@@ -1,5 +1,4 @@
 import React, { Suspense, lazy, useEffect, useRef, useState } from 'react';
-import { Link } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
   Check,
@@ -9,17 +8,14 @@ import {
   Sparkles,
   Trophy,
 } from 'lucide-react';
-import { NAV_DESTINATIONS, type NavDestination } from '../config/navigation';
+import { type NavDestination } from '../config/navigation';
 import { DESTINATION_CONTENT, type DestinationTint } from '../config/destinationContent';
 import {
   EXTERNAL_APPLICATION_LINKS,
   GOOGLE_FORM_URL,
   WHATSAPP_GROUP_URL,
 } from '../config/externalLinks';
-import {
-  useIconSoundManager,
-  useSound,
-} from '../controllers/SoundController';
+import { useSound } from '../controllers/SoundController';
 import { ThreeSceneVisual } from '../components/ThreeSceneVisual';
 
 const ImmersionRobotScene = lazy(() =>
@@ -146,7 +142,6 @@ export const DestinationPlaceholder: React.FC<DestinationPlaceholderProps> = ({
   destination,
 }) => {
   const { playSound } = useSound();
-  const { playIconSound } = useIconSoundManager();
   const { openBook } = useBookReader();
   const { redirectWithVortex } = useVortexRedirect();
   const content =
@@ -174,12 +169,6 @@ export const DestinationPlaceholder: React.FC<DestinationPlaceholderProps> = ({
   const configuredFormUrl = content.applicationLinkKey
     ? EXTERNAL_APPLICATION_LINKS[content.applicationLinkKey]
     : null;
-
-  const currentIndex = NAV_DESTINATIONS.findIndex(
-    (d) => d.id === destination.id
-  );
-  const nextDest =
-    NAV_DESTINATIONS[(currentIndex + 1) % NAV_DESTINATIONS.length];
 
   const handlePrimaryAction = () => {
     if (configuredFormUrl) {
@@ -499,15 +488,6 @@ export const DestinationPlaceholder: React.FC<DestinationPlaceholderProps> = ({
                     </>
                   )}
                 </MotionButton>
-
-                <Link
-                  to={nextDest.path}
-                  onClick={() => playIconSound(nextDest.id)}
-                  className="group inline-flex items-center gap-2 rounded-xl border border-[rgba(23,24,21,0.14)] bg-white/92 px-4 py-2.5 text-xs font-semibold text-[#171815] transition-all duration-300 hover:border-[#171815] hover:bg-[#171815] hover:text-[#FAF8F4]"
-                >
-                  <span>Explore {nextDest.label}</span>
-                  <AnimatedActionIcon kind="arrow" size={14} />
-                </Link>
               </div>
 
               <div className="grid grid-cols-3 gap-3 pt-2 sm:max-w-lg">

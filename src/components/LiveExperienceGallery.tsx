@@ -14,6 +14,7 @@ import {
 import { InteractiveCard } from './motion/InteractiveCard';
 import { AnimatedActionIcon } from './icons/AnimatedActionIcon';
 import { useBookReader } from './book/BookReaderProvider';
+import { useVortexRedirect } from '../controllers/VortexRedirectController';
 import { useSound } from '../controllers/SoundController';
 
 const CARD_PASTEL_BG: Record<LiveGalleryItem['accent'], string> = {
@@ -50,6 +51,7 @@ function getYouTubeTargetUrl(item: LiveGalleryItem): string {
 export const LiveExperienceGallery: React.FC = () => {
   const { playSound } = useSound();
   const { openBook } = useBookReader();
+  const { redirectWithVortex } = useVortexRedirect();
   const [selectedCategory, setSelectedCategory] = useState<
     'All Archive' | GalleryArchiveCategory
   >('All Archive');
@@ -66,8 +68,11 @@ export const LiveExperienceGallery: React.FC = () => {
     e: React.MouseEvent<HTMLElement>
   ) => {
     if (item.kind === 'video') {
-      playSound('importantAction');
-      window.open(getYouTubeTargetUrl(item), '_blank', 'noopener,noreferrer');
+      redirectWithVortex(
+        getYouTubeTargetUrl(item),
+        'youtube',
+        `Watching ${item.title} on YouTube...`
+      );
       return;
     }
 

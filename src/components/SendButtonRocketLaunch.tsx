@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { Check, Send, Sparkles } from 'lucide-react';
@@ -77,20 +77,69 @@ export const SendButtonRocketLaunch: React.FC<
 
     const hideTimer = window.setTimeout(() => {
       setShowOverlay(false);
-    }, 2850);
+    }, 3400);
 
     return () => {
       window.clearTimeout(hideTimer);
     };
   }, [launchKey, prefersReducedMotion]);
 
-  const dx = coords ? coords.centerX - coords.startX : 0;
-  const dy = coords ? coords.centerY - coords.startY : 0;
-  const midX = coords ? coords.startX + dx * 0.35 - 36 : 0;
-  const midY = coords ? coords.startY + dy * 0.55 - 24 : 0;
-  const flightAngle = coords
-    ? (Math.atan2(dy, dx) * 180) / Math.PI + 90
-    : -35;
+  // Build 48-point Archimedean circular spiral from Send button -> screen center
+  const spiral = useMemo(() => {
+    if (!coords) return null;
+    const steps = 48;
+    const r0 = Math.max(
+      140,
+      Math.hypot(coords.startX - coords.centerX, coords.startY - coords.centerY)
+    );
+    const theta0 = Math.atan2(
+      coords.startY - coords.centerY,
+      coords.startX - coords.centerX
+    );
+    const totalSpin = Math.PI * 2 * 2.15; // 2.15 full circles spiraling inward
+
+    const xs: number[] = [];
+    const ys: number[] = [];
+    const scales: number[] = [];
+    const opacities: number[] = [];
+    const rots: number[] = [];
+    const times: number[] = [];
+
+    for (let i = 0; i <= steps; i++) {
+      const u = i / steps;
+      const r = r0 * Math.pow(1 - u, 1.05);
+      const theta = theta0 + u * totalSpin;
+      const x = coords.centerX + r * Math.cos(theta);
+      const y = coords.centerY + r * Math.sin(theta);
+      xs.push(x);
+      ys.push(y);
+      scales.push(u < 0.08 ? 0.55 + (u / 0.08) * 0.55 : u > 0.92 ? 1.15 - ((u - 0.92) / 0.08) * 0.9 : 1.1);
+      opacities.push(u < 0.05 ? u / 0.05 : u > 0.96 ? (1 - u) / 0.04 : 1);
+      times.push(u);
+    }
+
+    // Continuous tangent angles so rotation never jumps across +/-180
+    let prevDeg = 0;
+    for (let i = 0; i <= steps; i++) {
+      const nextIdx = Math.min(steps, i + 1);
+      const prevIdx = Math.max(0, i - 1);
+      const vx = xs[nextIdx] - xs[prevIdx];
+      const vy = ys[nextIdx] - ys[prevIdx];
+      let deg = (Math.atan2(vy, vx) * 180) / Math.PI + 90;
+      if (i > 0) {
+        while (deg - prevDeg > 180) deg -= 360;
+        while (deg - prevDeg < -180) deg += 360;
+      }
+      prevDeg = deg;
+      rots.push(deg);
+    }
+
+    const path = xs
+      .map((x, i) => `${i === 0 ? 'M' : 'L'} ${x.toFixed(1)} ${ys[i].toFixed(1)}`)
+      .join(' ');
+
+    return { xs, ys, scales, opacities, rots, times, path };
+  }, [coords]);
 
   return (
     <div ref={wrapperRef} className="relative inline-flex items-center justify-center">
@@ -144,10 +193,11 @@ export const SendButtonRocketLaunch: React.FC<
         </MotionButton>
       </motion.div>
 
-      {/* Full-Viewport Rocket Flight & Center-Page Celebration Blast */}
+      {/* Full-Viewport Paper Rocket Circular Spiral & Center-Page Celebration Blast */}
       {typeof document !== 'undefined' &&
         showOverlay &&
         coords &&
+        spiral &&
         !prefersReducedMotion &&
         createPortal(
           <div
@@ -159,7 +209,7 @@ export const SendButtonRocketLaunch: React.FC<
             <motion.div
               initial={{ opacity: 0, scale: 0.85 }}
               animate={{ opacity: [0, 0.55, 0], scale: [0.85, 1.12, 1.2] }}
-              transition={{ duration: 1.75, delay: 0.88, ease: [0.16, 1, 0.3, 1] }}
+              transition={{ duration: 1.75, delay: 1.44, ease: [0.16, 1, 0.3, 1] }}
               className="absolute inset-0"
               style={{
                 background:
@@ -167,24 +217,25 @@ export const SendButtonRocketLaunch: React.FC<
               }}
             />
 
-            {/* Curved SVG Ribbon Trail from Send Button to Center of Page */}
+            {/* Circular Spiral Ribbon Trail from Send Button -> Center */}
             <svg className="absolute inset-0 h-full w-full overflow-visible">
               <motion.path
-                d={`M ${coords.startX} ${coords.startY} Q ${midX} ${midY} ${coords.centerX} ${coords.centerY}`}
+                d={spiral.path}
                 fill="none"
                 stroke="url(#fullPageTrailGrad)"
-                strokeWidth="3.5"
+                strokeWidth="3.2"
                 strokeLinecap="round"
+                strokeLinejoin="round"
                 initial={{ pathLength: 0, opacity: 0 }}
                 animate={{
                   pathLength: [0, 1, 1],
                   opacity: [0, 0.85, 0],
                 }}
                 transition={{
-                  duration: 1.15,
-                  delay: 0.08,
-                  times: [0, 0.75, 1],
-                  ease: [0.22, 1, 0.36, 1],
+                  duration: 1.65,
+                  delay: 0.04,
+                  times: [0, 0.82, 1],
+                  ease: 'linear',
                 }}
               />
               <defs>
@@ -204,63 +255,64 @@ export const SendButtonRocketLaunch: React.FC<
               </defs>
             </svg>
 
-            {/* Sleek Vector Rocket ascending from Send button -> Page Center */}
+            {/* Origami Paper Rocket forming circles inward -> Screen Center */}
             <motion.div
               initial={{
-                x: coords.startX,
-                y: coords.startY,
-                scale: 0.45,
+                x: spiral.xs[0],
+                y: spiral.ys[0],
+                scale: 0.55,
                 opacity: 0,
-                rotate: flightAngle - 16,
+                rotate: spiral.rots[0],
               }}
               animate={{
-                x: [coords.startX, midX, coords.centerX, coords.centerX],
-                y: [coords.startY, midY, coords.centerY, coords.centerY],
-                scale: [0.45, 1.12, 1.24, 0.2],
-                opacity: [0, 1, 1, 0],
-                rotate: [flightAngle - 16, flightAngle - 6, flightAngle, 0],
+                x: spiral.xs,
+                y: spiral.ys,
+                scale: spiral.scales,
+                opacity: spiral.opacities,
+                rotate: spiral.rots,
               }}
               transition={{
-                duration: 0.96,
-                delay: 0.06,
-                times: [0, 0.42, 0.88, 1],
-                ease: [0.22, 1, 0.36, 1],
+                duration: 1.46,
+                delay: 0.04,
+                times: spiral.times,
+                ease: 'linear',
               }}
-              className="absolute -ml-6 -mt-6 h-12 w-12 drop-shadow-[0_10px_22px_rgba(144,117,232,0.38)]"
+              className="absolute -ml-6 -mt-6 h-12 w-12 drop-shadow-[0_10px_22px_rgba(144,117,232,0.42)]"
             >
               <svg viewBox="0 0 40 40" fill="none" className="h-full w-full">
                 <motion.path
-                  d="M16 28 L20 39 L24 28 Z"
+                  d="M17 31 L20 39 L23 31 Z"
                   fill="url(#fpExhaust)"
-                  animate={{ scaleY: [0.85, 1.3, 0.9] }}
+                  animate={{ scaleY: [0.85, 1.35, 0.9] }}
                   transition={{ duration: 0.14, repeat: Infinity }}
-                  style={{ transformOrigin: '20px 28px' }}
+                  style={{ transformOrigin: '20px 31px' }}
                 />
-                <path d="M13.5 22 L7 29.5 L14.5 28 Z" fill="#58B8A2" />
-                <path d="M26.5 22 L33 29.5 L25.5 28 Z" fill="#58B8A2" />
                 <path
-                  d="M20 4 C25.5 10.5 27 18 25.5 28 L14.5 28 C13 18 14.5 10.5 20 4 Z"
+                  d="M20 3 L6 31 L16.5 27.5 Z"
                   fill="#FAF8F4"
                   stroke="#9075E8"
-                  strokeWidth="1.2"
+                  strokeWidth="1.4"
+                  strokeLinejoin="round"
                 />
                 <path
-                  d="M20 4 C22.8 7.5 24.3 10.8 25 13.5 L15 13.5 C15.7 10.8 17.2 7.5 20 4 Z"
-                  fill="#9075E8"
-                />
-                <circle
-                  cx="20"
-                  cy="19"
-                  r="3.2"
-                  fill="#E9E0FF"
+                  d="M20 3 L34 31 L23.5 27.5 Z"
+                  fill="#F2EEFF"
                   stroke="#9075E8"
-                  strokeWidth="1.1"
+                  strokeWidth="1.4"
+                  strokeLinejoin="round"
+                />
+                <path
+                  d="M20 3 L16.5 27.5 L20 33 L23.5 27.5 Z"
+                  fill="#C7EBDD"
+                  stroke="#58B8A2"
+                  strokeWidth="1.2"
+                  strokeLinejoin="round"
                 />
                 <defs>
                   <linearGradient
                     id="fpExhaust"
                     x1="20"
-                    y1="28"
+                    y1="31"
                     x2="20"
                     y2="39"
                     gradientUnits="userSpaceOnUse"
@@ -282,21 +334,21 @@ export const SendButtonRocketLaunch: React.FC<
               <motion.span
                 initial={{ scale: 0.08, opacity: 0 }}
                 animate={{ scale: [0.08, 2.2, 3.2], opacity: [0, 0.9, 0] }}
-                transition={{ duration: 1.0, delay: 0.88, ease: [0.16, 1, 0.3, 1] }}
+                transition={{ duration: 1.0, delay: 1.44, ease: [0.16, 1, 0.3, 1] }}
                 className="absolute -left-24 -top-24 h-48 w-48 rounded-full border-2 border-white/90 shadow-[0_0_24px_rgba(255,255,255,0.8)]"
               />
               {/* Shockwave Ring 2 (Lavender) */}
               <motion.span
                 initial={{ scale: 0.08, opacity: 0 }}
                 animate={{ scale: [0.08, 2.0, 2.9], opacity: [0, 0.75, 0] }}
-                transition={{ duration: 1.2, delay: 0.94, ease: [0.16, 1, 0.3, 1] }}
+                transition={{ duration: 1.2, delay: 1.5, ease: [0.16, 1, 0.3, 1] }}
                 className="absolute -left-24 -top-24 h-48 w-48 rounded-full border-2 border-[#9075E8]/65"
               />
               {/* Shockwave Ring 3 (Mint) */}
               <motion.span
                 initial={{ scale: 0.08, opacity: 0 }}
                 animate={{ scale: [0.08, 1.7, 2.5], opacity: [0, 0.7, 0] }}
-                transition={{ duration: 1.35, delay: 1.0, ease: [0.16, 1, 0.3, 1] }}
+                transition={{ duration: 1.35, delay: 1.56, ease: [0.16, 1, 0.3, 1] }}
                 className="absolute -left-24 -top-24 h-48 w-48 rounded-full border-[1.5px] border-[#58B8A2]/65"
               />
 
@@ -304,7 +356,7 @@ export const SendButtonRocketLaunch: React.FC<
               <motion.span
                 initial={{ scale: 0.2, opacity: 0 }}
                 animate={{ scale: [0.2, 2.6, 0.7], opacity: [0, 0.95, 0] }}
-                transition={{ duration: 0.85, delay: 0.88, ease: 'easeOut' }}
+                transition={{ duration: 0.85, delay: 1.44, ease: 'easeOut' }}
                 className="absolute -left-16 -top-16 h-32 w-32 rounded-full bg-gradient-to-br from-white via-[#E9E0FF] to-[#C7EBDD] blur-md"
               />
 
@@ -324,7 +376,7 @@ export const SendButtonRocketLaunch: React.FC<
                     }}
                     transition={{
                       duration: 0.9,
-                      delay: 0.9 + ray.delay,
+                      delay: 1.46 + ray.delay,
                       ease: [0.16, 1, 0.3, 1],
                     }}
                     className="block w-[2.5px] rounded-full"
@@ -354,7 +406,7 @@ export const SendButtonRocketLaunch: React.FC<
                   }}
                   transition={{
                     duration: sp.duration,
-                    delay: 0.89 + sp.delay,
+                    delay: 1.45 + sp.delay,
                     ease: [0.16, 1, 0.3, 1],
                   }}
                   className="absolute drop-shadow-[0_0_8px_rgba(255,255,255,0.85)]"
@@ -385,7 +437,7 @@ export const SendButtonRocketLaunch: React.FC<
                   }}
                   transition={{
                     duration: m.duration,
-                    delay: 0.92 + m.delay,
+                    delay: 1.48 + m.delay,
                     ease: [0.22, 1, 0.36, 1],
                   }}
                   className="absolute rounded-full"
@@ -410,7 +462,7 @@ export const SendButtonRocketLaunch: React.FC<
                 }}
                 transition={{
                   duration: 1.7,
-                  delay: 0.94,
+                  delay: 1.5,
                   times: [0, 0.22, 0.78, 1],
                   ease: [0.22, 1, 0.36, 1],
                 }}

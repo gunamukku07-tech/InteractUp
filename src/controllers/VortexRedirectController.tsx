@@ -1,9 +1,9 @@
 import React, { createContext, useCallback, useContext, useRef, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
-import { FileText, MessageCircle, Sparkles } from 'lucide-react';
+import { FileText, MessageCircle, Play, Sparkles } from 'lucide-react';
 import { useSound } from './SoundController';
 
-export type VortexTargetKind = 'whatsapp' | 'form';
+export type VortexTargetKind = 'whatsapp' | 'form' | 'youtube';
 
 interface VortexState {
   active: boolean;
@@ -65,6 +65,8 @@ export const VortexRedirectProvider: React.FC<{ children: React.ReactNode }> = (
         label ??
         (kind === 'whatsapp'
           ? 'Entering InteractUp WhatsApp...'
+          : kind === 'youtube'
+          ? 'Launching on YouTube...'
           : 'Opening Application Form...');
 
       setVortex({ active: true, url, kind, label: resolvedLabel });
@@ -107,9 +109,22 @@ export const VortexRedirectProvider: React.FC<{ children: React.ReactNode }> = (
   );
 
   const isWhatsApp = vortex?.kind === 'whatsapp';
-  const primaryGlow = isWhatsApp ? '#3FB874' : '#6D4AFF';
-  const secondaryGlow = isWhatsApp ? '#2DD4BF' : '#EC6FD1';
-  const tertiaryGlow = isWhatsApp ? '#A7F3D0' : '#F4C6AC';
+  const isYouTube = vortex?.kind === 'youtube';
+  const primaryGlow = isWhatsApp
+    ? '#3FB874'
+    : isYouTube
+    ? '#FF3B5C'
+    : '#6D4AFF';
+  const secondaryGlow = isWhatsApp
+    ? '#2DD4BF'
+    : isYouTube
+    ? '#FB923C'
+    : '#EC6FD1';
+  const tertiaryGlow = isWhatsApp
+    ? '#A7F3D0'
+    : isYouTube
+    ? '#FDE68A'
+    : '#F4C6AC';
 
   return (
     <VortexContext.Provider value={{ redirectWithVortex, stageRef }}>
@@ -126,6 +141,8 @@ export const VortexRedirectProvider: React.FC<{ children: React.ReactNode }> = (
             style={{
               background: isWhatsApp
                 ? 'radial-gradient(circle at 50% 50%, rgba(250,248,244,0.97) 0%, rgba(217,247,232,0.92) 48%, rgba(237,233,254,0.9) 100%)'
+                : isYouTube
+                ? 'radial-gradient(circle at 50% 50%, rgba(250,248,244,0.97) 0%, rgba(255,228,230,0.92) 46%, rgba(254,215,170,0.9) 78%, rgba(248,220,199,0.88) 100%)'
                 : 'radial-gradient(circle at 50% 50%, rgba(250,248,244,0.97) 0%, rgba(237,233,254,0.92) 46%, rgba(252,231,243,0.9) 76%, rgba(248,220,199,0.88) 100%)',
             }}
             className="fixed inset-0 z-[100] flex items-center justify-center overflow-hidden"
@@ -263,6 +280,8 @@ export const VortexRedirectProvider: React.FC<{ children: React.ReactNode }> = (
                 >
                   {isWhatsApp ? (
                     <MessageCircle className="h-9 w-9 text-[#25A55F]" />
+                  ) : isYouTube ? (
+                    <Play className="ml-1 h-9 w-9 fill-[#FF3B5C] text-[#FF3B5C]" />
                   ) : (
                     <FileText className="h-9 w-9 text-[#6D4AFF]" />
                   )}

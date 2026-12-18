@@ -1,6 +1,5 @@
 import React, { useEffect } from 'react';
 import { createPortal } from 'react-dom';
-import { Link } from 'react-router-dom';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { Award, Briefcase, Handshake, Heart, Mic, X } from 'lucide-react';
 import {
@@ -9,6 +8,8 @@ import {
   IMPACT_PILLARS,
 } from '../config/homeEcosystemData';
 import { useSound } from '../controllers/SoundController';
+import { useVortexRedirect } from '../controllers/VortexRedirectController';
+import { GOOGLE_FORM_URL, WHATSAPP_GROUP_URL } from '../config/externalLinks';
 
 interface OurImpactModalProps {
   open: boolean;
@@ -19,6 +20,7 @@ const PILLAR_ICONS = [Mic, Handshake, Briefcase, Heart] as const;
 
 export const OurImpactModal: React.FC<OurImpactModalProps> = ({ open, onClose }) => {
   const { playSound } = useSound();
+  const { redirectWithVortex } = useVortexRedirect();
   const reducedMotion = Boolean(useReducedMotion());
 
   useEffect(() => {
@@ -240,20 +242,34 @@ export const OurImpactModal: React.FC<OurImpactModalProps> = ({ open, onClose })
                 Join 6,000+ ambitious students across India. Participate in our next impromptu speaking challenge or bring an InteractUp chapter to your college.
               </p>
               <div className="mt-3.5 flex flex-wrap justify-center gap-2.5">
-                <Link
-                  to="/circle-matches"
-                  onClick={onClose}
+                <button
+                  type="button"
+                  onClick={() => {
+                    onClose();
+                    redirectWithVortex(
+                      WHATSAPP_GROUP_URL,
+                      'whatsapp',
+                      'Entering InteractUp WhatsApp...'
+                    );
+                  }}
                   className="rounded-xl bg-[#171815] px-4 py-2 font-mono-tech text-[10px] font-bold uppercase tracking-[0.06em] text-white hover:bg-[#2E3546]"
                 >
                   Join Community
-                </Link>
-                <Link
-                  to="/national-core-committee"
-                  onClick={onClose}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    onClose();
+                    redirectWithVortex(
+                      GOOGLE_FORM_URL,
+                      'form',
+                      'Opening Chapter Partner Form...'
+                    );
+                  }}
                   className="rounded-xl bg-[#6D4AFF] px-4 py-2 font-mono-tech text-[10px] font-bold uppercase tracking-[0.06em] text-white hover:bg-[#5B38EE]"
                 >
                   Partner / Start a Chapter
-                </Link>
+                </button>
               </div>
             </div>
           </motion.div>
