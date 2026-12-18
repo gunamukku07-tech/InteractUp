@@ -45,7 +45,6 @@
     color: #77766F;
     font-family: "Inter", system-ui, -apple-system, sans-serif;
     line-height: 1.55;
-    scroll-behavior: smooth;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     overflow-x: hidden;
@@ -114,6 +113,9 @@
   opacity: 0.16;
   mix-blend-mode: multiply;
   pointer-events: none;
+  transform: translateZ(0);
+  backface-visibility: hidden;
+  contain: strict;
 }
 
 /* Vela Icon Tint Technique */

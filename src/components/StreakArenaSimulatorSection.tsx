@@ -1,6 +1,9 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { AnimatePresence, motion } from 'framer-motion';
 import {
+  ArrowRight,
   Award,
+  BookOpen,
   Check,
   Copy,
   Crosshair,
@@ -8,6 +11,8 @@ import {
   Sparkles,
   Trophy,
 } from 'lucide-react';
+import { DESTINATION_CONTENT } from '../config/destinationContent';
+import { useBookReader } from './book/BookReaderProvider';
 import { ScrollReveal } from './motion/ScrollReveal';
 import { useSound } from '../controllers/SoundController';
 
@@ -113,6 +118,9 @@ const MOTIVATIONAL_WINS = [
 
 export const StreakArenaSimulatorSection: React.FC = () => {
   const { playSound } = useSound();
+  const { openBook } = useBookReader();
+  const guideBooks = DESTINATION_CONTENT['streak-arena'].cards;
+  const [guideOpen, setGuideOpen] = useState(false);
 
   // Tier index: 5 = BRONZE 2 (start), 0 = GOLD 1 (max)
   const [tierIdx, setTierIdx] = useState<number>(5);
@@ -879,6 +887,193 @@ export const StreakArenaSimulatorSection: React.FC = () => {
 
   return (
     <div className="space-y-7">
+      {/* ================================================================
+          0. WANT A GUIDE? — SLIDES LEFT TO REVEAL 2 REAL 3D FLOATING BOOKS
+         ================================================================ */}
+      <ScrollReveal>
+        <section className="surface-card relative overflow-hidden rounded-[28px] p-6 sm:p-8">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-[rgba(23,24,21,0.12)] bg-[#C4F1DC]/60 px-3 py-1 font-mono-tech text-[10px] font-semibold uppercase tracking-[0.1em] text-[#171815]">
+                <BookOpen className="h-3 w-3 text-[#226B59]" />
+                Consistency Guide
+              </span>
+              <h2 className="mt-2 font-display text-2xl font-extrabold uppercase tracking-[-0.02em] text-[#171815] sm:text-3xl">
+                100-Day Consistency Playbooks
+              </h2>
+            </div>
+
+            {guideOpen && (
+              <button
+                type="button"
+                onClick={() => {
+                  playSound('tabSwitch');
+                  setGuideOpen(false);
+                }}
+                className="rounded-full border border-[rgba(23,24,21,0.14)] bg-white px-3.5 py-1.5 text-xs font-semibold text-[#55545D] transition-colors hover:border-[#171815] hover:text-[#171815]"
+              >
+                ← Close Guide
+              </button>
+            )}
+          </div>
+
+          <div className="relative mt-5 min-h-[290px]" style={{ perspective: 1200 }}>
+            {/* Revealed 2 Realistic 3D Floating Hardcover Books */}
+            <div className="grid gap-8 py-3 md:grid-cols-2">
+              {guideBooks.map((book, idx) => {
+                const isMint = book.accent === 'secondary';
+                const coverGradient = isMint
+                  ? 'linear-gradient(145deg, #D9F7E8 0%, #9EE3C4 100%)'
+                  : 'linear-gradient(145deg, #EEE5FF 0%, #C7B2FA 100%)';
+                const spineColor = isMint ? '#2C7A63' : '#5736C9';
+                const ribbonColor = isMint ? '#171815' : '#F4D5C2';
+
+                return (
+                  <motion.div
+                    key={book.title}
+                    animate={
+                      guideOpen
+                        ? {
+                            y: [0, -10, 0],
+                            rotateX: [4, 7, 4],
+                            rotateY: idx === 0 ? [-8, -4, -8] : [8, 4, 8],
+                          }
+                        : { y: 8, opacity: 0.4 }
+                    }
+                    transition={
+                      guideOpen
+                        ? {
+                            duration: 4.4,
+                            delay: idx * 0.45,
+                            repeat: Infinity,
+                            ease: 'easeInOut',
+                          }
+                        : { duration: 0.3 }
+                    }
+                    style={{ transformStyle: 'preserve-3d' }}
+                    className="flex justify-center will-change-transform"
+                  >
+                    <button
+                      type="button"
+                      onClick={(e) => openBook('streak-arena', book, e.currentTarget)}
+                      className="group relative flex h-[250px] w-full max-w-[330px] cursor-pointer text-left transition-transform duration-300 hover:-translate-y-2 hover:scale-[1.02]"
+                      style={{ transformStyle: 'preserve-3d' }}
+                    >
+                      {/* Soft 3D drop shadow underneath the floating book */}
+                      <span
+                        aria-hidden="true"
+                        className="pointer-events-none absolute -bottom-4 left-6 right-4 h-5 rounded-full bg-[#171815]/15 blur-md transition-all duration-300 group-hover:bg-[#171815]/25"
+                      />
+
+                      {/* Left 3D Hardcover Spine */}
+                      <div
+                        className="relative h-full w-6 shrink-0 rounded-l-lg shadow-inner"
+                        style={{
+                          background: spineColor,
+                          boxShadow: 'inset -3px 0 6px rgba(0,0,0,0.25)',
+                        }}
+                      >
+                        <div className="mt-6 h-px w-full bg-white/30" />
+                        <div className="mt-2 h-px w-full bg-white/20" />
+                        <div className="absolute bottom-6 h-px w-full bg-white/30" />
+                      </div>
+
+                      {/* Main Hardcover Front */}
+                      <div
+                        className="relative flex flex-1 flex-col justify-between overflow-hidden rounded-r-xl border border-[#171815]/15 p-5 shadow-[0_14px_28px_rgba(23,24,21,0.16)]"
+                        style={{ background: coverGradient }}
+                      >
+                        {/* Bookmark ribbon */}
+                        <span
+                          aria-hidden="true"
+                          className="absolute right-5 top-0 h-8 w-3 rounded-b-sm shadow-xs"
+                          style={{ backgroundColor: ribbonColor }}
+                        />
+
+                        {/* Subtle cover sheen */}
+                        <span
+                          aria-hidden="true"
+                          className="pointer-events-none absolute inset-0 bg-gradient-to-tr from-transparent via-white/30 to-transparent opacity-60"
+                        />
+
+                        <div className="relative z-10 pr-6">
+                          <span className="inline-block rounded-full border border-[#171815]/25 bg-white/75 px-2.5 py-0.5 font-mono-tech text-[10px] font-semibold uppercase tracking-[0.08em] text-[#171815]">
+                            {book.tag}
+                          </span>
+                          <h3 className="mt-3 font-display text-xl font-bold leading-snug text-[#171815]">
+                            {book.title}
+                          </h3>
+                          <p className="mt-1.5 line-clamp-3 text-xs leading-relaxed text-[#171815]/75">
+                            {book.subtitle}
+                          </p>
+                        </div>
+
+                        <div className="relative z-10 flex items-center justify-between border-t border-[#171815]/12 pt-3">
+                          <span className="font-mono-tech text-[10px] font-semibold text-[#171815]/70">
+                            {book.meta}
+                          </span>
+                          <span className="inline-flex items-center gap-1 rounded-full bg-[#171815] px-3 py-1 text-[11px] font-semibold text-white transition-transform duration-200 group-hover:translate-x-0.5">
+                            Read Book
+                            <ArrowRight className="h-3 w-3" />
+                          </span>
+                        </div>
+                      </div>
+
+                      {/* Right 3D Paper Pages Thickness Edge */}
+                      <div
+                        aria-hidden="true"
+                        className="my-1.5 w-2.5 shrink-0 rounded-r-md border-y border-r border-[#171815]/15 bg-[#FAF8F4]"
+                        style={{
+                          backgroundImage:
+                            'repeating-linear-gradient(90deg, #FAF8F4 0px, #FAF8F4 1.5px, #E3DED4 1.5px, #E3DED4 3px)',
+                        }}
+                      />
+                    </button>
+                  </motion.div>
+                );
+              })}
+            </div>
+
+            {/* Full-Component Front Cover Overlay ("Want a Guide?") that slides left on click */}
+            <AnimatePresence>
+              {!guideOpen && (
+                <motion.button
+                  type="button"
+                  initial={{ x: 0, opacity: 1 }}
+                  animate={{ x: 0, opacity: 1 }}
+                  exit={{ x: '-105%', opacity: 0 }}
+                  transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
+                  onClick={() => {
+                    playSound('sidebarOpen');
+                    setGuideOpen(true);
+                  }}
+                  className="group absolute inset-0 z-20 flex w-full cursor-pointer flex-col items-center justify-center gap-4 rounded-2xl border border-[rgba(23,24,21,0.12)] bg-gradient-to-br from-[#F5F0FF] via-[#FAF8F4] to-[#E9F9F1] p-6 text-center shadow-[0_12px_32px_rgba(23,24,21,0.08)]"
+                >
+                  <div className="flex h-14 w-14 items-center justify-center rounded-2xl border border-[rgba(23,24,21,0.12)] bg-white shadow-sm transition-transform duration-300 group-hover:scale-105">
+                    <BookOpen className="h-6 w-6 text-[#6D4AFF]" />
+                  </div>
+                  <div>
+                    <p className="font-mono-tech text-[11px] font-semibold uppercase tracking-[0.14em] text-[#6D4AFF]">
+                      Interactive Playbooks
+                    </p>
+                    <h3 className="mt-1 font-display text-2xl font-bold text-[#171815] sm:text-3xl">
+                      Want a Guide?
+                    </h3>
+                    <p className="mx-auto mt-1.5 max-w-md text-xs leading-relaxed text-[#55545D] sm:text-sm">
+                      Click here to slide open our 2 floating 3D consistency books — 100 Days of Campus Craft &amp; the Zero-Zero-Day Protocol.
+                    </p>
+                  </div>
+                  <span className="inline-flex items-center gap-2 rounded-full bg-[#171815] px-5 py-2.5 text-xs font-semibold text-[#FAF8F4] transition-all duration-200 group-hover:bg-[#6D4AFF]">
+                    <span>Open 3D Guide Books</span>
+                    <ArrowRight className="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-1" />
+                  </span>
+                </motion.button>
+              )}
+            </AnimatePresence>
+          </div>
+        </section>
+      </ScrollReveal>
+
       {/* ================================================================
           1. CERTIFICATE STREAK SYSTEM + ANGRY-BIRDS SLINGSHOT SIMULATOR
          ================================================================ */}

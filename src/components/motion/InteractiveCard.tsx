@@ -1,4 +1,4 @@
-import React, { useRef, useState } from 'react';
+import React, { useRef } from 'react';
 import {
   motion,
   useMotionValue,
@@ -20,9 +20,10 @@ export const InteractiveCard: React.FC<InteractiveCardProps> = ({
   onClick,
 }) => {
   const cardRef = useRef<HTMLDivElement | null>(null);
+  const spotRef = useRef<HTMLDivElement | null>(null);
+  const rectRef = useRef<DOMRect | null>(null);
   const prefersReducedMotion = useReducedMotion();
   const { playSound } = useSound();
-  const [spot, setSpot] = useState({ x: 50, y: 50, active: false });
 
   const mouseX = useMotionValue(0);
   const mouseY = useMotionValue(0);
@@ -36,26 +37,39 @@ export const InteractiveCard: React.FC<InteractiveCardProps> = ({
     damping: 20,
   });
 
+  const handleMouseEnter = () => {
+    if (prefersReducedMotion || !cardRef.current) return;
+    rectRef.current = cardRef.current.getBoundingClientRect();
+  };
+
   const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
     if (prefersReducedMotion || !cardRef.current) return;
-    const rect = cardRef.current.getBoundingClientRect();
+    const rect = rectRef.current ?? cardRef.current.getBoundingClientRect();
+    rectRef.current = rect;
     const px = (e.clientX - rect.left) / Math.max(1, rect.width);
     const py = (e.clientY - rect.top) / Math.max(1, rect.height);
     mouseX.set(px - 0.5);
     mouseY.set(py - 0.5);
-    setSpot({ x: px * 100, y: py * 100, active: true });
+    if (spotRef.current) {
+      spotRef.current.style.opacity = '1';
+      spotRef.current.style.background = `radial-gradient(300px circle at ${(px * 100).toFixed(1)}% ${(py * 100).toFixed(1)}%, rgba(109, 74, 255, 0.12), rgba(236, 111, 209, 0.10) 44%, transparent 74%)`;
+    }
   };
 
   const handleMouseLeave = () => {
+    rectRef.current = null;
     mouseX.set(0);
     mouseY.set(0);
-    setSpot((prev) => ({ ...prev, active: false }));
+    if (spotRef.current) {
+      spotRef.current.style.opacity = '0';
+    }
   };
 
   return (
     <motion.div
       ref={cardRef}
       data-cursor="card"
+      onMouseEnter={handleMouseEnter}
       onMouseMove={handleMouseMove}
       onMouseLeave={handleMouseLeave}
       onClick={(e) => {
@@ -88,12 +102,10 @@ export const InteractiveCard: React.FC<InteractiveCardProps> = ({
       {/* Cursor-following soft violet-pink spotlight */}
       {!prefersReducedMotion && (
         <div
+          ref={spotRef}
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 transition-opacity duration-300"
-          style={{
-            opacity: spot.active ? 1 : 0,
-            background: `radial-gradient(300px circle at ${spot.x}% ${spot.y}%, rgba(109, 74, 255, 0.12), rgba(236, 111, 209, 0.10) 44%, transparent 74%)`,
-          }}
+          style={{ opacity: 0 }}
         />
       )}
 

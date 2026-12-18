@@ -18,25 +18,25 @@ export const FRAMEWORK_PILLARS = [
     num: '01',
     title: 'Applied Simulation',
     detail:
-      'Real-world problem solving across live markets, stages, and collaborative team environments.',
+      'Students navigate ambiguous briefs, live markets, and constrained resources.',
   },
   {
     num: '02',
     title: 'Facilitated Debrief',
     detail:
-      'Structured reflections after every round to sharpen decision-making, clarity, and execution.',
+      'External trainers dissect decision-making, biases, and team dynamics after each round.',
   },
   {
     num: '03',
     title: '360° Observation',
     detail:
-      'Continuous tracking of leadership, communication, and adaptability across student cohorts.',
+      'Continuous tracking of leadership, composure, and analytical clarity beyond grades.',
   },
   {
     num: '04',
     title: 'Faculty Insights',
     detail:
-      'Actionable qualitative and quantitative cohort summaries for deans, IQAC, and placement cells.',
+      'Partner institutions receive a qualitative cohort summary of strengths and growth areas.',
   },
 ];
 
@@ -59,34 +59,34 @@ export const HIGH_ACCOUNTABILITY_STAGES = [
   {
     title: 'Personality & Leadership Workshops',
     detail:
-      'Expert-led sessions on executive presence, youth empowerment, soft skills, and authentic leadership.',
+      'Expert-led sessions with external trainers focused on self-awareness and executive presence.',
   },
   {
-    title: 'Ad-Mad & Brand Sprint',
+    title: 'AdMad',
     detail:
       'Transform an unexpected product brief into a persuasive, high-impact advertising campaign.',
   },
   {
     title: 'Business Pitch',
     detail:
-      'Convert a raw concept into a structured, defensible pitch under live jury questioning.',
+      'Convert a raw concept into a structured, defensible business pitch under time constraints.',
   },
   {
     title: 'The Spotlight Arena & Creative Showdown',
     detail:
-      'Unscripted public speaking and rapid creative execution under timed stage pressure.',
+      'Spontaneous public speaking on stage alongside unconventional team execution challenges.',
   },
 ];
 
 export const INTERACTUP_CREDITS_METRICS = [
-  'Leadership & Initiative',
+  'Leadership & Ownership',
   'Confidence & Expression',
-  'Analytical Thinking',
+  'Initiative & Risk-Taking',
   'Emotional Intelligence',
-  'Negotiation & Pitch',
+  'Negotiation & Tact',
+  'Pressure Decisions',
   'Team Accountability',
-  'Crisis Composure',
-  'Peer Standings & Credits',
+  'Final Standings & Awards',
 ];
 
 export const MARKET_CHALLENGE_PILLARS = [
@@ -207,48 +207,209 @@ export const MIND_GAMES: MindGameItem[] = [
   },
 ];
 
-export const DELHI_LANDMARKS = [
+export interface DelhiLandmarkItem {
+  tag: string;
+  title: string;
+  detail: string;
+  imageUrl: string;
+  location: string;
+  accent: 'primary' | 'secondary' | 'blue';
+}
+
+export const DELHI_LANDMARKS: DelhiLandmarkItem[] = [
   {
     tag: 'National Landmark',
     title: 'India Gate',
     detail:
-      'Iconic civic monument along Kartavya Path offering historical context and evening orientation.',
-    accent: 'primary' as const,
+      'Iconic civic monument along Kartavya Path offering historical context and evening reflection.',
+    imageUrl:
+      'https://commons.wikimedia.org/wiki/Special:FilePath/India_Gate,_New_Delhi.jpg?width=900',
+    location: 'Kartavya Path, New Delhi',
+    accent: 'primary',
   },
   {
     tag: 'UNESCO World Heritage',
     title: 'Qutub Minar',
     detail:
-      '12th-century sandstone tower and archaeological complex showcasing India’s architectural evolution.',
-    accent: 'secondary' as const,
+      '12th-century sandstone tower and archaeological complex showcasing Delhi’s architectural evolution.',
+    imageUrl:
+      'https://commons.wikimedia.org/wiki/Special:FilePath/Qutub_Minar_in_Delhi_03-2016.jpg?width=900',
+    location: 'Mehrauli, New Delhi',
+    accent: 'secondary',
   },
   {
     tag: 'UNESCO World Heritage',
     title: "Humayun's Tomb",
     detail:
-      'Celebrated Mughal garden tomb architecture providing rich historical and design perspective.',
-    accent: 'blue' as const,
+      'Celebrated Mughal garden-tomb architecture providing rich historical and design perspective.',
+    imageUrl:
+      'https://commons.wikimedia.org/wiki/Special:FilePath/Tomb_of_Humayun,_Delhi.jpg?width=900',
+    location: 'Nizamuddin East, New Delhi',
+    accent: 'blue',
   },
   {
     tag: 'Architectural Icon',
     title: 'Lotus Temple',
     detail:
       'Expressionist white marble landmark surrounded by reflecting pools and quiet landscaped grounds.',
-    accent: 'primary' as const,
+    imageUrl:
+      'https://commons.wikimedia.org/wiki/Special:FilePath/Lotus_temple_Delhi.jpg?width=900',
+    location: 'Kalkaji, New Delhi',
+    accent: 'primary',
   },
   {
     tag: 'UNESCO World Heritage',
     title: 'Red Fort (Lal Qila)',
     detail:
       'Historic Mughal citadel and national symbol of India’s heritage (subject to itinerary timing).',
-    accent: 'secondary' as const,
+    imageUrl:
+      'https://commons.wikimedia.org/wiki/Special:FilePath/Red_Fort,_Delhi_(Lal_Qila).jpg?width=900',
+    location: 'Old Delhi',
+    accent: 'secondary',
   },
   {
-    tag: 'Evenings & Celebration',
-    title: 'Live Music, Jam & Grand Finale',
+    tag: 'Civic & Governance',
+    title: 'Rashtrapati Bhavan & Kartavya Path',
     detail:
-      'Live DJ night, open-stage student showcases, and post-immersion International Youth Summit pathways.',
-    accent: 'blue' as const,
+      'Ceremonial avenue and presidential estate framing India’s constitutional and civic heritage.',
+    imageUrl:
+      'https://commons.wikimedia.org/wiki/Special:FilePath/Rashtrapati_Bhavan_Wide_New_Delhi_India.jpg?width=900',
+    location: 'Raisina Hill, New Delhi',
+    accent: 'blue',
+  },
+  {
+    tag: 'Commercial Hub',
+    title: 'Connaught Place (CP)',
+    detail:
+      'Iconic Georgian-style commercial circle ideal for live consumer discovery and market sprints.',
+    imageUrl:
+      'https://commons.wikimedia.org/wiki/Special:FilePath/Connaught_Place,_New_Delhi.jpg?width=900',
+    location: 'Central Delhi',
+    accent: 'primary',
+  },
+  {
+    tag: 'Astronomical Heritage',
+    title: 'Jantar Mantar',
+    detail:
+      '18th-century astronomical observatory featuring monumental masonry instruments for celestial tracking.',
+    imageUrl:
+      'https://commons.wikimedia.org/wiki/Special:FilePath/Jantar_Mantar,_New_Delhi.jpg?width=900',
+    location: 'Sansad Marg, New Delhi',
+    accent: 'secondary',
+  },
+  {
+    tag: 'Cultural Complex',
+    title: 'Akshardham Temple',
+    detail:
+      'Grand spiritual-cultural campus showcasing traditional Indian stone craftsmanship and exhibitions.',
+    imageUrl:
+      'https://commons.wikimedia.org/wiki/Special:FilePath/Akshardham_Delhi.jpg?width=900',
+    location: 'Noida Mor, New Delhi',
+    accent: 'blue',
+  },
+  {
+    tag: 'Mughal Heritage',
+    title: 'Jama Masjid',
+    detail:
+      '17th-century grand sandstone and marble mosque overlooking Old Delhi’s historic civic spine.',
+    imageUrl:
+      'https://commons.wikimedia.org/wiki/Special:FilePath/Jama_Masjid,_Delhi.jpg?width=900',
+    location: 'Old Delhi',
+    accent: 'primary',
+  },
+  {
+    tag: 'Architectural Stepwell',
+    title: 'Agrasen ki Baoli',
+    detail:
+      '14th-century 108-step stone stepwell tucked beside Connaught Place, blending quiet geometry and history.',
+    imageUrl:
+      'https://commons.wikimedia.org/wiki/Special:FilePath/Agrasen_ki_Baoli_Delhi.jpg?width=900',
+    location: 'Hailey Road, New Delhi',
+    accent: 'secondary',
+  },
+  {
+    tag: 'Heritage Monument',
+    title: "Safdarjung's Tomb",
+    detail:
+      'Late-Mughal sandstone and marble garden mausoleum set amidst symmetrical Charbagh lawns.',
+    imageUrl:
+      'https://commons.wikimedia.org/wiki/Special:FilePath/Safdarjung_Tomb,_Delhi.jpg?width=900',
+    location: 'Lodhi Estate, New Delhi',
+    accent: 'blue',
+  },
+];
+
+export const EVENINGS_HIGHLIGHTS = [
+  {
+    label: 'Live Singer & Jamming',
+    detail: 'Invited artist performance followed by an interactive student sing-along.',
+  },
+  {
+    label: 'Open-Stage Showcase',
+    detail: 'Informal platform for student expression and cross-team bonding.',
+  },
+  {
+    label: 'Grand Finale & Awards',
+    detail: 'Recognition of standout performers and InteractUp Credit honours.',
+  },
+];
+
+export const POST_IMMERSION_PATHWAYS = [
+  {
+    label: 'International Youth Summit (Dec Edition)',
+    detail: 'Global themes, discussions, and cross-university collaboration.',
+  },
+  {
+    label: "Special Winners' Arena",
+    detail: 'Top performers compete alongside winners from other InteractUp platforms.',
+  },
+];
+
+export const MODULAR_SCHEDULE_DAYS = [
+  {
+    id: 'day-1',
+    tab: 'Day 1',
+    title: 'Day 1 — Cohort Arrival, Orientation & Executive Stages',
+    bullets: [
+      'Cohort check-in, team formation & InteractUp Credits briefing',
+      'Personality, Leadership & Soft-Skills workshops with external trainers',
+      'High-accountability AdMad & Business Pitch arena rounds',
+      'Structured debriefs and evening ice-breaker jam session',
+    ],
+  },
+  {
+    id: 'day-2',
+    tab: 'Day 2',
+    title: 'Day 2 — Market Mastery, Mind Games & Grand Finale',
+    bullets: [
+      'Practical market-based challenge execution & team competitions',
+      'Curated mind games, technical sprints, and decision-making arenas',
+      'Guided Delhi sightseeing & city exposure across key landmarks',
+      'Open-stage student talent showcase & fun performances',
+      'Grand Finale closing ceremony with awards, prizes & InteractUp Credits',
+    ],
+  },
+  {
+    id: 'day-3',
+    tab: 'Day 3 (Standard Check-Out)',
+    title: 'Day 3 — Reflections, Faculty Insights & Standard Check-Out',
+    bullets: [
+      'Morning reflection circle and cohort leadership debrief',
+      'Distribution of cohort insights & participation certificates',
+      'Optional morning landmark stopover (itinerary-dependent)',
+      'Standard cohort check-out and departure coordination',
+    ],
+  },
+  {
+    id: 'extendable',
+    tab: 'Extendable Days (Day 3–7+)',
+    title: 'Extendable Days — Industry Visits, Tech Sprints & Deeper Delhi Circuits',
+    bullets: [
+      'Curated Delhi/NCR startup, corporate, and incubator visits',
+      'Department-specific technical hackathons or case study sprints',
+      'Extended heritage, governance & cultural exposure circuits',
+      'Customised academic evaluation workshops with faculty mentors',
+    ],
   },
 ];
 

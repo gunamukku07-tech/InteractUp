@@ -100,6 +100,7 @@ export const HomeLoungePage: React.FC = () => {
   const [joined, setJoined] = useState(false);
 
   // Refs driven by one unified Web Animation clock
+  const heroSectionRef = useRef<HTMLElement | null>(null);
   const clockRef = useRef<Animation | null>(null);
   const layerRefs = useRef<(HTMLDivElement | null)[]>([]);
   const wordRefs = useRef<(HTMLSpanElement | null)[]>([]);
@@ -147,8 +148,26 @@ export const HomeLoungePage: React.FC = () => {
     clockRef.current = anim;
 
     let rafId = 0;
+    let inView = true;
+    let disposed = false;
+
+    const startLoop = () => {
+      if (disposed || rafId !== 0 || !inView || document.hidden) return;
+      anim.play();
+      rafId = requestAnimationFrame(tick);
+    };
+
+    const stopLoop = () => {
+      if (rafId !== 0) {
+        cancelAnimationFrame(rafId);
+        rafId = 0;
+      }
+      anim.pause();
+    };
 
     const tick = () => {
+      rafId = 0;
+      if (disposed || !inView || document.hidden) return;
       const rawTime = Number(anim.currentTime ?? 0);
       const cycleTime = ((rawTime % TOTAL_CYCLE) + TOTAL_CYCLE) % TOTAL_CYCLE;
       const activeIdx = Math.floor(cycleTime / SLOT_DURATION);
@@ -207,17 +226,15 @@ export const HomeLoungePage: React.FC = () => {
 
         word.style.pointerEvents = 'auto';
 
-        // Word enter (0..500ms) / hold / leave (last 420ms)
+        // Word enter (0..500ms) / hold / leave (last 420ms) — GPU transform/opacity only (no per-frame blur)
         let wOpacity = 1;
         let wY = 0;
-        let wBlur = 0;
         let wScale = 1;
 
         if (slotProgress < ENTER_MS) {
           const p = easeOutCubic(clamp01(slotProgress / ENTER_MS));
           wOpacity = p;
           wY = (1 - p) * 0.32;
-          wBlur = (1 - p) * 10;
           wScale = 0.96 + 0.04 * p;
         } else if (slotProgress > SLOT_DURATION - LEAVE_MS) {
           const p = easeInCubic(
@@ -225,12 +242,10 @@ export const HomeLoungePage: React.FC = () => {
           );
           wOpacity = 1 - p;
           wY = -0.16 * p;
-          wBlur = 8 * p;
         }
 
         word.style.opacity = wOpacity.toFixed(3);
-        word.style.transform = `translateY(${wY.toFixed(3)}em) scale(${wScale.toFixed(3)})`;
-        word.style.filter = wBlur > 0.1 ? `blur(${wBlur.toFixed(1)}px)` : 'none';
+        word.style.transform = `translate3d(0, ${wY.toFixed(3)}em, 0) scale(${wScale.toFixed(3)})`;
 
         // Icon follows 60ms later, scaling 0.7->1 and untwisting from -14deg
         let iOpacity = 1;
@@ -280,17 +295,34 @@ export const HomeLoungePage: React.FC = () => {
 
     const handleVisibility = () => {
       if (document.hidden) {
-        anim.pause();
-      } else {
-        anim.play();
+        stopLoop();
+      } else if (inView) {
+        startLoop();
       }
     };
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        inView = entry?.isIntersecting ?? true;
+        if (inView && !document.hidden) {
+          startLoop();
+        } else {
+          stopLoop();
+        }
+      },
+      { threshold: 0.02 }
+    );
+    if (heroSectionRef.current) {
+      observer.observe(heroSectionRef.current);
+    }
 
     document.addEventListener('visibilitychange', handleVisibility);
     rafId = requestAnimationFrame(tick);
 
     return () => {
-      cancelAnimationFrame(rafId);
+      disposed = true;
+      stopLoop();
+      observer.disconnect();
       document.removeEventListener('visibilitychange', handleVisibility);
       anim.cancel();
     };
@@ -301,7 +333,7 @@ export const HomeLoungePage: React.FC = () => {
       {/* ================================================================
           1. VELA-INSPIRED HERO + CURVED S-NOTCH STATS STRIP
          ================================================================ */}
-      <section className="relative overflow-hidden">
+      <section ref={heroSectionRef} className="relative overflow-hidden">
         {/* Top Hero Pastel Panel */}
         <div className="relative min-h-[560px] overflow-hidden px-5 pt-10 pb-24 sm:px-10 sm:pt-14 sm:pb-28 lg:px-14">
           {/* Four Stacked Pastel Gradient Layers */}
@@ -312,7 +344,7 @@ export const HomeLoungePage: React.FC = () => {
                 layerRefs.current[idx] = el;
               }}
               aria-hidden="true"
-              className="pointer-events-none absolute inset-0 transition-none"
+              className="pointer-events-none absolute inset-0 transition-none will-change-[opacity,transform]"
               style={{
                 opacity: idx === 0 ? 1 : 0,
                 backgroundImage: `

@@ -4,7 +4,6 @@ import { AnimatePresence, motion } from 'framer-motion';
 import {
   Check,
   ChevronDown,
-  Copy,
   ExternalLink,
   MapPin,
   Sparkles,
@@ -42,6 +41,42 @@ const StreakArenaSimulatorSection = lazy(() =>
     default: m.StreakArenaSimulatorSection,
   }))
 );
+
+const CircleMatchQuiz = lazy(() =>
+  import('../components/CircleMatchQuiz').then((m) => ({
+    default: m.CircleMatchQuiz,
+  }))
+);
+
+const AnnouncementsHubSection = lazy(() =>
+  import('../components/AnnouncementsHubSection').then((m) => ({
+    default: m.AnnouncementsHubSection,
+  }))
+);
+
+const ImpactShowcaseBar = lazy(() =>
+  import('../components/ImpactShowcaseBar').then((m) => ({
+    default: m.ImpactShowcaseBar,
+  }))
+);
+
+const StartupLaunchpadSection = lazy(() =>
+  import('../components/StartupLaunchpadSection').then((m) => ({
+    default: m.StartupLaunchpadSection,
+  }))
+);
+
+const MindNutrientsSection = lazy(() =>
+  import('../components/MindNutrientsSection').then((m) => ({
+    default: m.MindNutrientsSection,
+  }))
+);
+
+const NationalCommitteeDirectory = lazy(() =>
+  import('../components/NationalCommitteeDirectory').then((m) => ({
+    default: m.NationalCommitteeDirectory,
+  }))
+);
 import { ChecklistAchievementOverlay } from '../components/ChecklistAchievementOverlay';
 import { SendButtonRocketLaunch } from '../components/SendButtonRocketLaunch';
 import { useBookReader } from '../components/book/BookReaderProvider';
@@ -52,7 +87,6 @@ import {
 import { CentralizedApplicationPortal } from '../components/CentralizedApplicationPortal';
 import { AnimatedNavigationIcon } from '../components/icons/AnimatedNavigationIcon';
 import { AnimatedActionIcon } from '../components/icons/AnimatedActionIcon';
-import { AnimatedNotificationIcon } from '../components/icons/AnimatedNotificationIcon';
 import { InteractiveCard } from '../components/motion/InteractiveCard';
 import { MotionButton } from '../components/motion/MotionButton';
 import { AnimatedCounter } from '../components/motion/AnimatedCounter';
@@ -115,8 +149,6 @@ export const DestinationPlaceholder: React.FC<DestinationPlaceholderProps> = ({
   const [activeTabIdx, setActiveTabIdx] = useState<0 | 1 | 2>(0);
   const [regionOpen, setRegionOpen] = useState(false);
   const [selectedRegion, setSelectedRegion] = useState(CHAPTER_REGIONS[0]);
-  const [copied, setCopied] = useState(false);
-  const [notified, setNotified] = useState(false);
   const [checkedSteps, setCheckedSteps] = useState<boolean[]>([true, false, false]);
   const [showAchievement, setShowAchievement] = useState(false);
   const [quickNote, setQuickNote] = useState('');
@@ -149,6 +181,9 @@ export const DestinationPlaceholder: React.FC<DestinationPlaceholderProps> = ({
       window.open(configuredFormUrl, '_blank', 'noopener,noreferrer');
       return;
     }
+    if (destination.id === 'streak-arena') {
+      window.dispatchEvent(new Event('interactup:streak-flame-boost'));
+    }
     if (actionState !== 'idle') return;
     setActionState('loading');
     window.setTimeout(() => {
@@ -156,23 +191,6 @@ export const DestinationPlaceholder: React.FC<DestinationPlaceholderProps> = ({
       playSound('actionSuccess');
       window.setTimeout(() => setActionState('idle'), 1700);
     }, 340);
-  };
-
-  const handleCopyInvite = async () => {
-    try {
-      await navigator.clipboard?.writeText(window.location.href);
-    } catch {
-      // Clipboard may be unavailable in restricted contexts
-    }
-    playSound('copyConfirm');
-    setCopied(true);
-    window.setTimeout(() => setCopied(false), 1800);
-  };
-
-  const handleNotify = () => {
-    playSound('notification');
-    setNotified(true);
-    window.setTimeout(() => setNotified(false), 2200);
   };
 
   const toggleRegionMenu = () => {
@@ -322,45 +340,67 @@ export const DestinationPlaceholder: React.FC<DestinationPlaceholderProps> = ({
             </AnimatePresence>
           </div>
         </div>
-
-        <div className="flex items-center gap-2">
-          <motion.button
-            type="button"
-            whileHover={{ scale: 1.03 }}
-            whileTap={{ scale: 0.96 }}
-            onClick={handleCopyInvite}
-            className="inline-flex items-center gap-1.5 rounded-full border border-white/80 bg-white/85 px-3 py-1.5 text-xs font-medium text-[#777386] shadow-xs transition-colors hover:border-[#9075E8]/40 hover:text-[#9075E8]"
-          >
-            {copied ? (
-              <>
-                <Check className="h-3.5 w-3.5 text-[#58B8A2]" />
-                <span className="text-[#226B59]">Link Copied</span>
-              </>
-            ) : (
-              <>
-                <Copy className="h-3.5 w-3.5" />
-                <span>Share Space</span>
-              </>
-            )}
-          </motion.button>
-
-          <motion.button
-            type="button"
-            whileHover={{ scale: 1.03 }}
-            whileTap={{ scale: 0.96 }}
-            onClick={handleNotify}
-            className="inline-flex items-center gap-1.5 rounded-full border border-white/80 bg-white/85 px-3 py-1.5 text-xs font-medium text-[#777386] shadow-xs transition-colors hover:border-[#9075E8]/40 hover:text-[#9075E8]"
-          >
-            <AnimatedNotificationIcon
-              active={notified}
-              count={notified ? undefined : 3}
-              size={14}
-              className={notified ? 'text-[#9075E8]' : ''}
-            />
-            <span>{notified ? 'Subscribed' : 'Updates'}</span>
-          </motion.button>
-        </div>
       </motion.div>
+
+      {/* Apple-style Liquid Glass Immersion Labs Section Header */}
+      {destination.id === 'immersion' && (
+        <nav
+          aria-label="Immersion Labs sections"
+          className="sticky top-2 z-20 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-white/75 bg-white/45 px-4 py-2.5 shadow-[0_10px_34px_rgba(23,24,21,0.08),inset_0_1px_0_rgba(255,255,255,0.9)] backdrop-blur-2xl backdrop-saturate-150 md:top-16 sm:px-5"
+        >
+          <div className="flex items-center gap-2.5">
+            <span className="flex h-7 w-7 items-center justify-center rounded-lg border border-white/90 bg-white/85 shadow-2xs">
+              <Sparkles className="h-3.5 w-3.5 text-[#6D4AFF]" />
+            </span>
+            <div className="leading-none">
+              <p className="font-display text-xs font-bold tracking-[-0.01em] text-[#171815]">
+                INTERACT<span className="text-[#6D4AFF]">UP</span>
+              </p>
+              <p className="mt-0.5 font-mono-tech text-[9px] font-semibold uppercase tracking-[0.12em] text-[#B85A2A]">
+                Academic Immersion
+              </p>
+            </div>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-1">
+            {[
+              { id: 'immersion-pedagogy', label: 'Pedagogy' },
+              { id: 'immersion-workshops', label: 'Workshops' },
+              { id: 'immersion-simulations', label: 'Simulations' },
+              { id: 'immersion-delhi', label: 'Delhi Exposure' },
+              { id: 'immersion-itinerary', label: 'Itinerary' },
+              { id: 'immersion-investment', label: 'Investment' },
+            ].map((item) => (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => {
+                  playSound('tabSwitch');
+                  document
+                    .getElementById(item.id)
+                    ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }}
+                className="rounded-lg px-2.5 py-1.5 text-xs font-medium text-[#55545D] transition-colors hover:bg-white/80 hover:text-[#171815]"
+              >
+                {item.label}
+              </button>
+            ))}
+          </div>
+
+          <button
+            type="button"
+            onClick={() => {
+              playSound('tabSwitch');
+              document
+                .getElementById('immersion-investment')
+                ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }}
+            className="rounded-xl bg-[#171815] px-3.5 py-1.5 text-xs font-semibold text-[#FAF8F4] transition-colors hover:bg-[#6D4AFF]"
+          >
+            Request Proposal
+          </button>
+        </nav>
+      )}
 
       {/* Speaker Booth gets its dedicated simulated waveform studio; all other sections get tailored pastel hero + interactive 3D */}
       {destination.id === 'speak-booth' ? (
@@ -485,7 +525,16 @@ export const DestinationPlaceholder: React.FC<DestinationPlaceholderProps> = ({
         </motion.section>
       )}
 
-      {/* 01 · Curated Journals & Tracks */}
+      {/* 01 · Curated Journals & Tracks (hidden on custom-hub routes) */}
+      {destination.id !== 'immersion' &&
+        destination.id !== 'event-gallery' &&
+        destination.id !== 'streak-arena' &&
+        destination.id !== 'circle-matches' &&
+        destination.id !== 'announcements' &&
+        destination.id !== 'impact-brand' &&
+        destination.id !== 'startup-launch' &&
+        destination.id !== 'mind-nutrients' &&
+        destination.id !== 'national-core-committee' && (
       <div className="space-y-5 pt-2">
         <div className="flex items-center gap-3">
           <span className="font-mono-tech text-[10px] font-semibold uppercase tracking-[0.14em] text-[#777386]">
@@ -617,11 +666,61 @@ export const DestinationPlaceholder: React.FC<DestinationPlaceholderProps> = ({
         </motion.div>
       </AnimatePresence>
       </div>
+      )}
 
       {/* Event Gallery: Live Experience Gallery (Videos + Info Archive Cards) */}
       {destination.id === 'event-gallery' && <LiveExperienceGallery />}
 
-      {/* 02 · Section-Specific Curated Pulse / Schedule / Brief */}
+      {/* Circle Matches: Interactive 3-Question Matcher Quiz */}
+      {destination.id === 'circle-matches' && (
+        <Suspense fallback={null}>
+          <CircleMatchQuiz />
+        </Suspense>
+      )}
+
+      {/* Announcements: Live Hub Console (Announcements & Newsletters) */}
+      {destination.id === 'announcements' && (
+        <Suspense fallback={null}>
+          <AnnouncementsHubSection />
+        </Suspense>
+      )}
+
+      {/* Impact & Brand: Stylish Our Impact Bar + Modal */}
+      {destination.id === 'impact-brand' && (
+        <Suspense fallback={null}>
+          <ImpactShowcaseBar />
+        </Suspense>
+      )}
+
+      {/* Startup Launch: Builders Launchpad */}
+      {destination.id === 'startup-launch' && (
+        <Suspense fallback={null}>
+          <StartupLaunchpadSection />
+        </Suspense>
+      )}
+
+      {/* Mind Nutrients: Peer Intellectual Hub */}
+      {destination.id === 'mind-nutrients' && (
+        <Suspense fallback={null}>
+          <MindNutrientsSection />
+        </Suspense>
+      )}
+
+      {/* National Core Committee: 3D AR Member Directory */}
+      {destination.id === 'national-core-committee' && (
+        <Suspense fallback={null}>
+          <NationalCommitteeDirectory />
+        </Suspense>
+      )}
+
+      {/* 02 · Section-Specific Curated Pulse / Schedule / Brief (hidden on custom-hub routes) */}
+      {destination.id !== 'immersion' &&
+        destination.id !== 'streak-arena' &&
+        destination.id !== 'circle-matches' &&
+        destination.id !== 'announcements' &&
+        destination.id !== 'startup-launch' &&
+        destination.id !== 'mind-nutrients' &&
+        destination.id !== 'national-core-committee' && (
       <ScrollReveal>
         <div className="mb-3 flex items-center gap-3">
           <span className="font-mono-tech text-[10px] font-semibold uppercase tracking-[0.14em] text-[#777386]">
@@ -669,6 +768,7 @@ export const DestinationPlaceholder: React.FC<DestinationPlaceholderProps> = ({
           </div>
         </section>
       </ScrollReveal>
+      )}
 
       {/* Immersion Institutional Programme Details (Framework, Mind Games, Landmarks & Estimator) */}
       {destination.id === 'immersion' && (

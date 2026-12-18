@@ -366,6 +366,7 @@ export const SectionIntroOverlay: React.FC<SectionIntroOverlayProps> = ({
         transform,
         transition,
         willChange: 'transform',
+        contain: 'layout style paint',
       }}
     >
       <div aria-hidden="true" className="vela-grain absolute inset-0" />
