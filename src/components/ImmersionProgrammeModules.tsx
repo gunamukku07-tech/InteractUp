@@ -1,20 +1,28 @@
-import React, { useMemo, useState } from 'react';
-import { motion } from 'framer-motion';
+import React, { useEffect, useMemo, useState } from 'react';
+import { createPortal } from 'react-dom';
+import { AnimatePresence, motion } from 'framer-motion';
 import {
   Award,
   Briefcase,
   Calculator,
+  Calendar,
   Check,
-  Compass,
+  ChevronDown,
+  ChevronLeft,
+  ChevronRight,
   Landmark,
   Layers,
+  MapPin,
   Mic2,
   Sparkles,
   Target,
+  X,
+  ZoomIn,
 } from 'lucide-react';
 import {
   CORE_COMPETENCIES,
   DELHI_LANDMARKS,
+  EVENINGS_HIGHLIGHTS,
   FRAMEWORK_PILLARS,
   HIGH_ACCOUNTABILITY_STAGES,
   INTERACTUP_CREDITS_METRICS,
@@ -22,6 +30,8 @@ import {
   MARKET_CHALLENGE_PILLARS,
   MIND_GAMES,
   MIND_GAME_CATEGORIES,
+  MODULAR_SCHEDULE_DAYS,
+  POST_IMMERSION_PATHWAYS,
   PROGRAMME_COVERAGE,
   type MindGameCategory,
 } from '../config/immersionProgramme';
@@ -37,11 +47,44 @@ const LANDMARK_CARD_BG = {
 export const ImmersionProgrammeModules: React.FC = () => {
   const { playSound } = useSound();
   const [gameCategory, setGameCategory] = useState<'All' | MindGameCategory>('All');
-  const [selectedGameNum, setSelectedGameNum] = useState<string>('02');
+  const [selectedGameNum, setSelectedGameNum] = useState<string>('01');
   const [showAllLandmarks, setShowAllLandmarks] = useState(false);
-  const [cohortSize, setCohortSize] = useState<number>(70);
+  const [activeLandmarkIdx, setActiveLandmarkIdx] = useState<number | null>(null);
+  const [activeDayId, setActiveDayId] = useState<string>('day-2');
+  const [cohortSize, setCohortSize] = useState<number>(20);
   const [durationDays, setDurationDays] = useState<number>(2);
   const [proposalRequested, setProposalRequested] = useState(false);
+
+  useEffect(() => {
+    if (activeLandmarkIdx === null) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        playSound('modalClose');
+        setActiveLandmarkIdx(null);
+      } else if (e.key === 'ArrowRight') {
+        playSound('tabSwitch');
+        setActiveLandmarkIdx((prev) =>
+          prev === null ? null : (prev + 1) % DELHI_LANDMARKS.length
+        );
+      } else if (e.key === 'ArrowLeft') {
+        playSound('tabSwitch');
+        setActiveLandmarkIdx((prev) =>
+          prev === null
+            ? null
+            : (prev - 1 + DELHI_LANDMARKS.length) % DELHI_LANDMARKS.length
+        );
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [activeLandmarkIdx, playSound]);
+
+  const activeDay = useMemo(
+    () =>
+      MODULAR_SCHEDULE_DAYS.find((d) => d.id === activeDayId) ??
+      MODULAR_SCHEDULE_DAYS[1],
+    [activeDayId]
+  );
 
   const filteredGames = useMemo(() => {
     if (gameCategory === 'All') return MIND_GAMES;
@@ -58,7 +101,8 @@ export const ImmersionProgrammeModules: React.FC = () => {
 
   const visibleLandmarks = showAllLandmarks
     ? DELHI_LANDMARKS
-    : DELHI_LANDMARKS.slice(0, 4);
+    : DELHI_LANDMARKS.slice(0, 5);
+  const remainingLandmarksCount = Math.max(0, DELHI_LANDMARKS.length - 5);
 
   const ratePerStudent = durationDays * 3000;
   const totalCohortEstimate = cohortSize * ratePerStudent;
@@ -69,7 +113,7 @@ export const ImmersionProgrammeModules: React.FC = () => {
     <div className="space-y-7">
       {/* 01 — Institutional Framework & Competencies */}
       <ScrollReveal>
-        <section className="surface-card rounded-[28px] p-6 sm:p-8">
+        <section id="immersion-pedagogy" className="surface-card scroll-mt-28 rounded-[28px] p-6 sm:p-8">
           <div className="flex flex-wrap items-start justify-between gap-4">
             <div className="max-w-2xl">
               <span className="inline-flex items-center gap-1.5 rounded-full bg-[#F5F0FF] px-3 py-1 font-mono-tech text-[10px] font-semibold uppercase tracking-[0.1em] text-[#6D4AFF]">
@@ -134,7 +178,7 @@ export const ImmersionProgrammeModules: React.FC = () => {
 
       {/* 02 — High-Accountability Stages & Individual Tracking */}
       <ScrollReveal>
-        <section className="surface-card rounded-[28px] p-6 sm:p-8">
+        <section id="immersion-workshops" className="surface-card scroll-mt-28 rounded-[28px] p-6 sm:p-8">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
               <span className="inline-flex items-center gap-1.5 rounded-full bg-[#E5D8FF]/70 px-3 py-1 font-mono-tech text-[10px] font-semibold uppercase tracking-[0.1em] text-[#29253B]">
@@ -199,7 +243,7 @@ export const ImmersionProgrammeModules: React.FC = () => {
 
       {/* 03 — Flagship Field Simulation & Curated Mind Games */}
       <ScrollReveal>
-        <section className="surface-card rounded-[28px] p-6 sm:p-8">
+        <section id="immersion-simulations" className="surface-card scroll-mt-28 rounded-[28px] p-6 sm:p-8">
           <div className="grid gap-6 lg:grid-cols-[1.2fr_0.9fr] lg:items-center">
             <div>
               <span className="inline-flex items-center gap-1.5 rounded-full bg-[#C4F1DC]/75 px-3 py-1 font-mono-tech text-[10px] font-semibold uppercase tracking-[0.1em] text-[#171815]">
@@ -340,65 +384,223 @@ export const ImmersionProgrammeModules: React.FC = () => {
 
       {/* 04 — City & Cultural Exposure */}
       <ScrollReveal>
-        <section className="surface-card rounded-[28px] p-6 sm:p-8">
+        <section id="immersion-delhi" className="surface-card scroll-mt-28 rounded-[28px] p-6 sm:p-8">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
               <span className="inline-flex items-center gap-1.5 rounded-full bg-[#FBE29D]/75 px-3 py-1 font-mono-tech text-[10px] font-semibold uppercase tracking-[0.1em] text-[#171815]">
                 <Landmark className="h-3 w-3 text-[#29253B]" />
-                04 — City & Cultural Exposure
+                04 — City &amp; Cultural Exposure
               </span>
               <h2 className="mt-2 font-display text-2xl font-medium tracking-[-0.02em] text-[#171815]">
-                Delhi Sightseeing & Iconic Landmarks
+                Delhi Sightseeing &amp; Iconic Landmarks
               </h2>
               <p className="mt-1 text-xs text-[#777386]">
-                Curated heritage, governance, and commercial landmarks across New Delhi—tailored to your cohort’s academic focus and total immersion days.
+                Curated heritage, governance, and commercial landmarks across New Delhi—tailored to your cohort’s academic focus and total immersion days. Click any destination to preview.
               </p>
             </div>
-
-            <button
-              type="button"
-              onClick={() => {
-                playSound('tabSwitch');
-                setShowAllLandmarks((p) => !p);
-              }}
-              className="rounded-full border border-[rgba(23,24,21,0.14)] bg-white px-3.5 py-1.5 text-xs font-semibold text-[#29253B] transition-colors hover:border-[#6D4AFF]/50 hover:text-[#6D4AFF]"
-            >
-              {showAllLandmarks ? 'Show Fewer' : `See All Landmarks (${DELHI_LANDMARKS.length})`}
-            </button>
           </div>
 
           <div className="mt-5 grid gap-3.5 sm:grid-cols-2">
-            {visibleLandmarks.map((spot) => (
-              <div
+            {visibleLandmarks.map((spot, idx) => (
+              <motion.button
                 key={spot.title}
-                className={`rounded-2xl border p-4 ${LANDMARK_CARD_BG[spot.accent]}`}
+                type="button"
+                layout
+                initial={{ opacity: 0, y: 12, scale: 0.98 }}
+                animate={{ opacity: 1, y: 0, scale: 1 }}
+                transition={{
+                  duration: 0.28,
+                  delay: Math.min(idx * 0.03, 0.18),
+                  ease: [0.22, 1, 0.36, 1],
+                }}
+                onClick={() => {
+                  playSound('modalOpen');
+                  setActiveLandmarkIdx(idx);
+                }}
+                className={`group flex flex-col gap-3 rounded-2xl border p-3.5 text-left transition-all hover:-translate-y-0.5 hover:shadow-md sm:flex-row sm:items-center ${LANDMARK_CARD_BG[spot.accent]} ${
+                  !showAllLandmarks && idx === 4 ? 'sm:col-span-2' : ''
+                }`}
               >
-                <span className="inline-flex items-center gap-1 font-mono-tech text-[10px] font-semibold uppercase tracking-[0.08em] text-[#171815]/70">
-                  <Compass className="h-3 w-3" />
-                  {spot.tag}
-                </span>
-                <h3 className="mt-1.5 font-display text-base font-bold text-[#171815]">
-                  {spot.title}
-                </h3>
-                <p className="mt-1 text-xs leading-relaxed text-[#171815]/75">
-                  {spot.detail}
-                </p>
-              </div>
+                <div className="relative h-28 w-full shrink-0 overflow-hidden rounded-xl border border-[rgba(23,24,21,0.10)] bg-[#FAF8F4] sm:h-24 sm:w-36">
+                  <img
+                    src={spot.imageUrl}
+                    alt={spot.title}
+                    loading="lazy"
+                    decoding="async"
+                    className="h-full w-full object-cover transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-110"
+                  />
+                  <span className="absolute bottom-1.5 right-1.5 flex h-6 w-6 items-center justify-center rounded-full bg-white/90 text-[#171815] opacity-0 shadow-xs transition-opacity duration-200 group-hover:opacity-100">
+                    <ZoomIn className="h-3 w-3" />
+                  </span>
+                </div>
+
+                <div className="min-w-0 flex-1">
+                  <span className="inline-flex items-center gap-1 font-mono-tech text-[10px] font-semibold uppercase tracking-[0.08em] text-[#171815]/70">
+                    <MapPin className="h-3 w-3" />
+                    {spot.tag}
+                  </span>
+                  <h3 className="mt-1 font-display text-base font-bold text-[#171815]">
+                    {spot.title}
+                  </h3>
+                  <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-[#171815]/75">
+                    {spot.detail}
+                  </p>
+                </div>
+              </motion.button>
             ))}
+          </div>
+
+          {remainingLandmarksCount > 0 && (
+            <div className="mt-4">
+              <button
+                type="button"
+                onClick={() => {
+                  playSound('tabSwitch');
+                  setShowAllLandmarks((p) => !p);
+                }}
+                className="inline-flex items-center gap-1.5 rounded-full border border-[rgba(23,24,21,0.14)] bg-white px-4 py-2 text-xs font-semibold text-[#29253B] transition-colors hover:border-[#6D4AFF]/50 hover:text-[#6D4AFF]"
+              >
+                <span>
+                  {showAllLandmarks
+                    ? 'Show Fewer Destinations'
+                    : `See More Destinations (+${remainingLandmarksCount})`}
+                </span>
+                <ChevronDown
+                  className={`h-3.5 w-3.5 transition-transform duration-200 ${
+                    showAllLandmarks ? 'rotate-180' : ''
+                  }`}
+                />
+              </button>
+            </div>
+          )}
+
+          {/* Evenings & Celebration + Post-Immersion Pathways */}
+          <div className="mt-6 grid gap-4 border-t border-[rgba(23,24,21,0.08)] pt-6 lg:grid-cols-2">
+            <div className="rounded-2xl border border-[var(--border-subtle)] bg-[#FFF8F5]/90 p-5">
+              <span className="font-mono-tech text-[10px] font-semibold uppercase tracking-[0.12em] text-[#9075E8]">
+                Evenings &amp; Celebration
+              </span>
+              <h3 className="mt-1 font-display text-xl font-bold text-[#171815]">
+                Live Music, Jam &amp; Grand Finale
+              </h3>
+              <div className="mt-3.5 space-y-2.5">
+                {EVENINGS_HIGHLIGHTS.map((item) => (
+                  <p
+                    key={item.label}
+                    className="text-xs leading-relaxed text-[#55545D]"
+                  >
+                    <strong className="text-[#171815]">{item.label}:</strong>{' '}
+                    {item.detail}
+                  </p>
+                ))}
+              </div>
+            </div>
+
+            <div className="flex flex-col justify-between rounded-2xl border border-[#171815]/15 bg-[#171815] p-5 text-[#FAF8F4]">
+              <div>
+                <span className="font-mono-tech text-[10px] font-semibold uppercase tracking-[0.12em] text-[#D5F078]">
+                  Beyond the Immersion
+                </span>
+                <h3 className="mt-1 font-display text-xl font-bold text-white">
+                  Post-Immersion Pathways
+                </h3>
+                <div className="mt-3.5 space-y-2.5">
+                  {POST_IMMERSION_PATHWAYS.map((item) => (
+                    <p
+                      key={item.label}
+                      className="text-xs leading-relaxed text-white/80"
+                    >
+                      <strong className="text-white">{item.label}:</strong>{' '}
+                      {item.detail}
+                    </p>
+                  ))}
+                </div>
+              </div>
+              <p className="mt-4 border-t border-white/10 pt-3 text-[11px] text-white/60">
+                Subject to respective event eligibility &amp; selection.
+              </p>
+            </div>
           </div>
         </section>
       </ScrollReveal>
 
-      {/* 05 — Cohort Budget Estimator, Coverage & Outcomes */}
+      {/* 05 — Modular Schedule */}
       <ScrollReveal>
-        <section className="surface-card rounded-[28px] p-6 sm:p-8">
+        <section id="immersion-itinerary" className="surface-card scroll-mt-28 rounded-[28px] p-6 sm:p-8">
+          <div className="text-center">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-[#E5D8FF]/70 px-3 py-1 font-mono-tech text-[10px] font-semibold uppercase tracking-[0.1em] text-[#29253B]">
+              <Calendar className="h-3 w-3 text-[#6D4AFF]" />
+              05 — Modular Schedule
+            </span>
+            <h2 className="mt-2 font-display text-2xl font-medium tracking-[-0.02em] text-[#171815] sm:text-3xl">
+              Flexible &amp; Extendable Programme Structure
+            </h2>
+            <p className="mx-auto mt-1.5 max-w-xl text-xs text-[#777386] sm:text-sm">
+              Start with our signature 2-day core or extend up to 7 days with industry visits, technical sprints, and deeper Delhi circuits.
+            </p>
+          </div>
+
+          <div className="mt-5 flex flex-wrap items-center justify-center gap-2">
+            {MODULAR_SCHEDULE_DAYS.map((day) => {
+              const active = day.id === activeDay.id;
+              return (
+                <button
+                  key={day.id}
+                  type="button"
+                  onClick={() => {
+                    playSound('tabSwitch');
+                    setActiveDayId(day.id);
+                  }}
+                  className={`rounded-xl border px-3.5 py-2 text-xs font-semibold transition-all ${
+                    active
+                      ? 'border-[#171815] bg-[#171815] text-white shadow-xs'
+                      : 'border-[rgba(23,24,21,0.12)] bg-white text-[#55545D] hover:border-[#6D4AFF]/40 hover:text-[#171815]'
+                  }`}
+                >
+                  {day.tab}
+                </button>
+              );
+            })}
+          </div>
+
+          <AnimatePresence mode="wait">
+            <motion.div
+              key={activeDay.id}
+              initial={{ opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -6 }}
+              transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+              className="mx-auto mt-5 max-w-3xl rounded-2xl border border-[rgba(23,24,21,0.10)] bg-[#FFF8F5]/85 p-5 sm:p-6"
+            >
+              <h3 className="font-display text-lg font-bold text-[#171815] sm:text-xl">
+                {activeDay.title}
+              </h3>
+              <ul className="mt-3.5 space-y-2.5">
+                {activeDay.bullets.map((bullet) => (
+                  <li
+                    key={bullet}
+                    className="flex items-start gap-2.5 text-xs leading-relaxed text-[#55545D] sm:text-sm"
+                  >
+                    <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[#6D4AFF]" />
+                    <span>{bullet}</span>
+                  </li>
+                ))}
+              </ul>
+            </motion.div>
+          </AnimatePresence>
+        </section>
+      </ScrollReveal>
+
+      {/* 06 — Cohort Budget Estimator, Coverage & Outcomes */}
+      <ScrollReveal>
+        <section id="immersion-investment" className="surface-card scroll-mt-28 rounded-[28px] p-6 sm:p-8">
           <div className="grid gap-6 lg:grid-cols-[0.95fr_1.15fr]">
             {/* Interactive Cohort Budget Estimator */}
             <div className="flex flex-col justify-between rounded-2xl border border-[rgba(23,24,21,0.12)] bg-gradient-to-br from-[#F5F0FF] via-[#FAF8F4] to-[#F8DCC7]/60 p-5">
               <div>
                 <span className="inline-flex items-center gap-1.5 font-mono-tech text-[10px] font-semibold uppercase tracking-[0.12em] text-[#6D4AFF]">
                   <Calculator className="h-3.5 w-3.5" />
-                  05 — Institutional Investment
+                  06 — Institutional Investment
                 </span>
                 <h2 className="mt-1.5 font-display text-2xl font-bold text-[#171815]">
                   Cohort Budget Estimator
@@ -529,6 +731,107 @@ export const ImmersionProgrammeModules: React.FC = () => {
           </div>
         </section>
       </ScrollReveal>
+
+      {/* Animated Delhi Landmark Lightbox Modal */}
+      {typeof document !== 'undefined' &&
+        createPortal(
+          <AnimatePresence>
+            {activeLandmarkIdx !== null && DELHI_LANDMARKS[activeLandmarkIdx] && (
+              <motion.div
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: 0.22 }}
+                onClick={() => {
+                  playSound('modalClose');
+                  setActiveLandmarkIdx(null);
+                }}
+                className="fixed inset-0 z-50 flex items-center justify-center bg-[#171815]/70 p-4 backdrop-blur-sm"
+              >
+                <motion.div
+                  key={DELHI_LANDMARKS[activeLandmarkIdx].title}
+                  initial={{ opacity: 0, scale: 0.92, y: 18 }}
+                  animate={{ opacity: 1, scale: 1, y: 0 }}
+                  exit={{ opacity: 0, scale: 0.94, y: 12 }}
+                  transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+                  onClick={(e) => e.stopPropagation()}
+                  className="relative w-full max-w-2xl overflow-hidden rounded-[28px] border border-white/20 bg-[#FAF8F4] shadow-2xl"
+                >
+                  <div className="relative h-64 w-full bg-[#F2EFE8] sm:h-80">
+                    <img
+                      src={DELHI_LANDMARKS[activeLandmarkIdx].imageUrl}
+                      alt={DELHI_LANDMARKS[activeLandmarkIdx].title}
+                      className="h-full w-full object-cover"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => {
+                        playSound('modalClose');
+                        setActiveLandmarkIdx(null);
+                      }}
+                      aria-label="Close landmark preview"
+                      className="absolute right-3.5 top-3.5 flex h-9 w-9 items-center justify-center rounded-full bg-[#171815]/80 text-white transition-colors hover:bg-[#171815]"
+                    >
+                      <X className="h-4 w-4" />
+                    </button>
+                    <span className="absolute bottom-3 left-3.5 inline-flex items-center gap-1.5 rounded-full bg-[#FAF8F4]/95 px-3 py-1 font-mono-tech text-[10px] font-semibold uppercase tracking-[0.08em] text-[#171815] shadow-xs">
+                      <MapPin className="h-3 w-3 text-[#6D4AFF]" />
+                      {DELHI_LANDMARKS[activeLandmarkIdx].location}
+                    </span>
+                  </div>
+
+                  <div className="p-5 sm:p-6">
+                    <span className="font-mono-tech text-[10px] font-semibold uppercase tracking-[0.1em] text-[#6D4AFF]">
+                      {DELHI_LANDMARKS[activeLandmarkIdx].tag}
+                    </span>
+                    <h3 className="mt-1 font-display text-2xl font-bold text-[#171815]">
+                      {DELHI_LANDMARKS[activeLandmarkIdx].title}
+                    </h3>
+                    <p className="mt-2 text-xs leading-relaxed text-[#55545D] sm:text-sm">
+                      {DELHI_LANDMARKS[activeLandmarkIdx].detail}
+                    </p>
+
+                    <div className="mt-5 flex items-center justify-between border-t border-[rgba(23,24,21,0.08)] pt-4">
+                      <span className="font-mono-tech text-[11px] text-[#777386]">
+                        {activeLandmarkIdx + 1} / {DELHI_LANDMARKS.length}
+                      </span>
+                      <div className="flex items-center gap-2">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            playSound('tabSwitch');
+                            setActiveLandmarkIdx(
+                              (activeLandmarkIdx - 1 + DELHI_LANDMARKS.length) %
+                                DELHI_LANDMARKS.length
+                            );
+                          }}
+                          className="inline-flex items-center gap-1 rounded-xl border border-[rgba(23,24,21,0.14)] bg-white px-3 py-1.5 text-xs font-semibold text-[#171815] transition-colors hover:border-[#6D4AFF]"
+                        >
+                          <ChevronLeft className="h-3.5 w-3.5" />
+                          Prev
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            playSound('tabSwitch');
+                            setActiveLandmarkIdx(
+                              (activeLandmarkIdx + 1) % DELHI_LANDMARKS.length
+                            );
+                          }}
+                          className="inline-flex items-center gap-1 rounded-xl bg-[#171815] px-3 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-[#6D4AFF]"
+                        >
+                          Next
+                          <ChevronRight className="h-3.5 w-3.5" />
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                </motion.div>
+              </motion.div>
+            )}
+          </AnimatePresence>,
+          document.body
+        )}
     </div>
   );
 };

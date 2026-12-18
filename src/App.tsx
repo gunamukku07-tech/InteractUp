@@ -6,7 +6,7 @@ import {
   Routes,
   useLocation,
 } from 'react-router-dom';
-import { AnimatePresence, MotionConfig } from 'framer-motion';
+import { MotionConfig } from 'framer-motion';
 import { NAV_DESTINATIONS } from './config/navigation';
 import {
   SECTION_INTROS,
@@ -25,15 +25,11 @@ import { TopBar } from './components/TopBar';
 import { CrackOpenIntro } from './components/CrackOpenIntro';
 import { PageTransition } from './components/PageTransition';
 import { ScrollProgressBar } from './components/ScrollProgressBar';
+import { SectionIntroOverlay } from './components/SectionIntroOverlay';
 
 const CommandPalette = lazy(() =>
   import('./components/CommandPalette').then((m) => ({
     default: m.CommandPalette,
-  }))
-);
-const SectionIntroOverlay = lazy(() =>
-  import('./components/SectionIntroOverlay').then((m) => ({
-    default: m.SectionIntroOverlay,
   }))
 );
 const TeamLoginModal = lazy(() =>
@@ -68,7 +64,7 @@ const AppShell: React.FC = () => {
   }, [playSound]);
 
   useEffect(() => {
-    mainRef.current?.scrollTo({ top: 0, behavior: 'smooth' });
+    mainRef.current?.scrollTo({ top: 0, behavior: 'auto' });
     if (isFirstRouteRef.current) {
       isFirstRouteRef.current = false;
       prevPathRef.current = location.pathname;
@@ -131,7 +127,7 @@ const AppShell: React.FC = () => {
       <div className="relative flex-1 overflow-hidden">
         <main
           ref={mainRef}
-          className="relative z-10 h-full w-full overflow-y-auto overflow-x-hidden scroll-smooth"
+          className="relative z-10 h-full w-full overflow-y-auto overflow-x-hidden"
         >
           <ScrollProgressBar containerRef={mainRef} />
           <TopBar
@@ -139,8 +135,7 @@ const AppShell: React.FC = () => {
             teamName={teamName}
           />
 
-          <AnimatePresence mode="wait">
-            <PageTransition key={location.pathname} routeKey={location.pathname}>
+          <PageTransition key={location.pathname} routeKey={location.pathname}>
               <Suspense
                 fallback={
                   <div className="mx-auto max-w-6xl space-y-6 px-5 py-8 sm:px-8">
@@ -171,27 +166,24 @@ const AppShell: React.FC = () => {
                 </Routes>
               </Suspense>
             </PageTransition>
-          </AnimatePresence>
         </main>
 
         {activeIntro && (
-          <Suspense fallback={null}>
-            <SectionIntroOverlay
-              key={activeIntro.sectionId}
-              sectionId={activeIntro.sectionId}
-              eyebrow={activeIntro.eyebrow}
-              title={activeIntro.title}
-              description={activeIntro.description}
-              surfaceGradient={activeIntro.surfaceGradient}
-              accentColor={activeIntro.accentColor}
-              pillBg={activeIntro.pillBg}
-              onComplete={() => {
-                document.documentElement.dataset.sectionIntro = '0';
-                setActiveIntro(null);
-                window.dispatchEvent(new Event('interactup:section-revealed'));
-              }}
-            />
-          </Suspense>
+          <SectionIntroOverlay
+            key={activeIntro.sectionId}
+            sectionId={activeIntro.sectionId}
+            eyebrow={activeIntro.eyebrow}
+            title={activeIntro.title}
+            description={activeIntro.description}
+            surfaceGradient={activeIntro.surfaceGradient}
+            accentColor={activeIntro.accentColor}
+            pillBg={activeIntro.pillBg}
+            onComplete={() => {
+              document.documentElement.dataset.sectionIntro = '0';
+              setActiveIntro(null);
+              window.dispatchEvent(new Event('interactup:section-revealed'));
+            }}
+          />
         )}
       </div>
 

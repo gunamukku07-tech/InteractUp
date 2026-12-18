@@ -105,7 +105,16 @@ export const CustomCursor: React.FC = () => {
       return 'default';
     };
 
+    const ensureLoop = () => {
+      if (rafId === 0 && !document.hidden) {
+        lastTime = performance.now();
+        rafId = requestAnimationFrame(tick);
+      }
+    };
+
     const tick = (now: number) => {
+      rafId = 0;
+      if (document.hidden) return;
       const dt = Math.min(0.05, Math.max(0.001, (now - lastTime) / 1000));
       lastTime = now;
 
@@ -154,10 +163,18 @@ export const CustomCursor: React.FC = () => {
         badgeRef.current.style.transform = `translate3d(${ringX + 18}px, ${ringY + 20}px, 0)`;
       }
 
-      rafId = requestAnimationFrame(tick);
-    };
+      const settled =
+        !isVisible ||
+        (Math.abs(mouseX - ringX) < 0.05 &&
+          Math.abs(mouseY - ringY) < 0.05 &&
+          Math.abs(desiredScale - currentScale) < 0.002 &&
+          desiredSpinSpeed === 0 &&
+          spinSpeed < 0.5);
 
-    rafId = requestAnimationFrame(tick);
+      if (!settled) {
+        rafId = requestAnimationFrame(tick);
+      }
+    };
 
     const onMove = (e: PointerEvent) => {
       mouseX = e.clientX;
@@ -170,6 +187,7 @@ export const CustomCursor: React.FC = () => {
         prevRingY = mouseY;
         setVisible(true);
       }
+      ensureLoop();
     };
 
     // Debounce returning to 'default' by 55ms so gliding between adjacent icons never flickers
@@ -182,14 +200,17 @@ export const CustomCursor: React.FC = () => {
       if (next === 'default') {
         leaveTimer = window.setTimeout(() => {
           setVariant((prev) => (prev === 'default' ? prev : 'default'));
+          ensureLoop();
         }, 55);
       } else {
         setVariant((prev) => (prev === next ? prev : next));
+        ensureLoop();
       }
     };
 
     const onDown = (e: PointerEvent) => {
       setPressed(true);
+      ensureLoop();
       const id = Date.now() + Math.random();
       setBursts((prev) => [...prev.slice(-3), { id, x: e.clientX, y: e.clientY }]);
       window.setTimeout(() => {
@@ -197,7 +218,10 @@ export const CustomCursor: React.FC = () => {
       }, 420);
     };
 
-    const onUp = () => setPressed(false);
+    const onUp = () => {
+      setPressed(false);
+      ensureLoop();
+    };
 
     const onLeave = () => {
       isVisible = false;

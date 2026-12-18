@@ -13,6 +13,7 @@ import {
 } from 'lucide-react';
 import { NAV_DESTINATIONS } from '../config/navigation';
 import { DESTINATION_CONTENT } from '../config/destinationContent';
+import { WHATSAPP_GROUP_URL } from '../config/externalLinks';
 import { useIconSoundManager, useSound } from '../controllers/SoundController';
 import { HeroOrbitalScene } from '../components/HeroOrbitalScene';
 import { ThreeSceneVisual } from '../components/ThreeSceneVisual';
@@ -100,6 +101,7 @@ export const HomeLoungePage: React.FC = () => {
   const [joined, setJoined] = useState(false);
 
   // Refs driven by one unified Web Animation clock
+  const heroSectionRef = useRef<HTMLElement | null>(null);
   const clockRef = useRef<Animation | null>(null);
   const layerRefs = useRef<(HTMLDivElement | null)[]>([]);
   const wordRefs = useRef<(HTMLSpanElement | null)[]>([]);
@@ -114,6 +116,7 @@ export const HomeLoungePage: React.FC = () => {
     playSound('actionSuccess');
     setJoined(true);
     window.setTimeout(() => setJoined(false), 1800);
+    window.open(WHATSAPP_GROUP_URL, '_blank', 'noopener,noreferrer');
   };
 
   useEffect(() => {
@@ -147,12 +150,41 @@ export const HomeLoungePage: React.FC = () => {
     clockRef.current = anim;
 
     let rafId = 0;
+    let inView = true;
+    let disposed = false;
+    let lastTick = 0;
+    let prevHoldingCreate = false;
 
-    const tick = () => {
+    const startLoop = () => {
+      if (disposed || rafId !== 0 || !inView || document.hidden) return;
+      anim.play();
+      rafId = requestAnimationFrame(tick);
+    };
+
+    const stopLoop = () => {
+      if (rafId !== 0) {
+        cancelAnimationFrame(rafId);
+        rafId = 0;
+      }
+      anim.pause();
+    };
+
+    const tick = (now = performance.now()) => {
+      rafId = 0;
+      if (disposed || !inView || document.hidden) return;
       const rawTime = Number(anim.currentTime ?? 0);
       const cycleTime = ((rawTime % TOTAL_CYCLE) + TOTAL_CYCLE) % TOTAL_CYCLE;
       const activeIdx = Math.floor(cycleTime / SLOT_DURATION);
       const slotProgress = cycleTime - activeIdx * SLOT_DURATION;
+
+      const inTransition =
+        slotProgress < ENTER_MS + ICON_DELAY_MS + 100 ||
+        slotProgress > SLOT_DURATION - LEAVE_MS - 100;
+      if (!inTransition && now - lastTick < 32) {
+        rafId = requestAnimationFrame(tick);
+        return;
+      }
+      lastTick = now;
 
       // Ambient idle float
       const floatY = Math.sin(rawTime * 0.0024) * 0.028; // em
@@ -162,11 +194,6 @@ export const HomeLoungePage: React.FC = () => {
       HERO_SLOTS.forEach((_, idx) => {
         const layer = layerRefs.current[idx];
         if (!layer) return;
-
-        // Ambient drift (±2.2% / ±1.6% at scale 1.08)
-        const driftX = Math.sin(rawTime * 0.00045 + idx * 1.4) * 2.2;
-        const driftY = Math.cos(rawTime * 0.00038 + idx * 1.1) * 1.6;
-        layer.style.transform = `scale(1.08) translate(${driftX.toFixed(2)}%, ${driftY.toFixed(2)}%)`;
 
         // Crossfade opacity over 0.77s straddling each boundary
         let alpha = 0;
@@ -189,7 +216,13 @@ export const HomeLoungePage: React.FC = () => {
             alpha = 0.5 * (intoNext / COLOR_FADE_HALF);
           }
         }
-        layer.style.opacity = clamp01(alpha).toFixed(3);
+        const clampedAlpha = clamp01(alpha);
+        layer.style.opacity = clampedAlpha.toFixed(3);
+        if (clampedAlpha > 0.001) {
+          const driftX = Math.sin(rawTime * 0.00045 + idx * 1.4) * 2.2;
+          const driftY = Math.cos(rawTime * 0.00038 + idx * 1.1) * 1.6;
+          layer.style.transform = `scale(1.08) translate3d(${driftX.toFixed(2)}%, ${driftY.toFixed(2)}%, 0)`;
+        }
       });
 
       // Word & Icon enter/leave
@@ -207,17 +240,15 @@ export const HomeLoungePage: React.FC = () => {
 
         word.style.pointerEvents = 'auto';
 
-        // Word enter (0..500ms) / hold / leave (last 420ms)
+        // Word enter (0..500ms) / hold / leave (last 420ms) — GPU transform/opacity only (no per-frame blur)
         let wOpacity = 1;
         let wY = 0;
-        let wBlur = 0;
         let wScale = 1;
 
         if (slotProgress < ENTER_MS) {
           const p = easeOutCubic(clamp01(slotProgress / ENTER_MS));
           wOpacity = p;
           wY = (1 - p) * 0.32;
-          wBlur = (1 - p) * 10;
           wScale = 0.96 + 0.04 * p;
         } else if (slotProgress > SLOT_DURATION - LEAVE_MS) {
           const p = easeInCubic(
@@ -225,12 +256,10 @@ export const HomeLoungePage: React.FC = () => {
           );
           wOpacity = 1 - p;
           wY = -0.16 * p;
-          wBlur = 8 * p;
         }
 
         word.style.opacity = wOpacity.toFixed(3);
-        word.style.transform = `translateY(${wY.toFixed(3)}em) scale(${wScale.toFixed(3)})`;
-        word.style.filter = wBlur > 0.1 ? `blur(${wBlur.toFixed(1)}px)` : 'none';
+        word.style.transform = `translate3d(0, ${wY.toFixed(3)}em, 0) scale(${wScale.toFixed(3)})`;
 
         // Icon follows 60ms later, scaling 0.7->1 and untwisting from -14deg
         let iOpacity = 1;
@@ -268,10 +297,13 @@ export const HomeLoungePage: React.FC = () => {
           activeIdx === 3 &&
           slotProgress > 220 &&
           slotProgress < SLOT_DURATION - 220;
-        if (isHoldingCreate) {
-          primaryCtaRef.current.dataset.activeFill = 'true';
-        } else {
-          delete primaryCtaRef.current.dataset.activeFill;
+        if (isHoldingCreate !== prevHoldingCreate) {
+          prevHoldingCreate = isHoldingCreate;
+          if (isHoldingCreate) {
+            primaryCtaRef.current.dataset.activeFill = 'true';
+          } else {
+            delete primaryCtaRef.current.dataset.activeFill;
+          }
         }
       }
 
@@ -280,17 +312,34 @@ export const HomeLoungePage: React.FC = () => {
 
     const handleVisibility = () => {
       if (document.hidden) {
-        anim.pause();
-      } else {
-        anim.play();
+        stopLoop();
+      } else if (inView) {
+        startLoop();
       }
     };
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        inView = entry?.isIntersecting ?? true;
+        if (inView && !document.hidden) {
+          startLoop();
+        } else {
+          stopLoop();
+        }
+      },
+      { threshold: 0.02 }
+    );
+    if (heroSectionRef.current) {
+      observer.observe(heroSectionRef.current);
+    }
 
     document.addEventListener('visibilitychange', handleVisibility);
     rafId = requestAnimationFrame(tick);
 
     return () => {
-      cancelAnimationFrame(rafId);
+      disposed = true;
+      stopLoop();
+      observer.disconnect();
       document.removeEventListener('visibilitychange', handleVisibility);
       anim.cancel();
     };
@@ -301,7 +350,7 @@ export const HomeLoungePage: React.FC = () => {
       {/* ================================================================
           1. VELA-INSPIRED HERO + CURVED S-NOTCH STATS STRIP
          ================================================================ */}
-      <section className="relative overflow-hidden">
+      <section ref={heroSectionRef} className="relative overflow-hidden">
         {/* Top Hero Pastel Panel */}
         <div className="relative min-h-[560px] overflow-hidden px-5 pt-10 pb-24 sm:px-10 sm:pt-14 sm:pb-28 lg:px-14">
           {/* Four Stacked Pastel Gradient Layers */}
@@ -312,7 +361,7 @@ export const HomeLoungePage: React.FC = () => {
                 layerRefs.current[idx] = el;
               }}
               aria-hidden="true"
-              className="pointer-events-none absolute inset-0 transition-none"
+              className="pointer-events-none absolute inset-0 transition-none will-change-[opacity,transform]"
               style={{
                 opacity: idx === 0 ? 1 : 0,
                 backgroundImage: `
@@ -329,7 +378,7 @@ export const HomeLoungePage: React.FC = () => {
 
           {/* Hero Foreground Content */}
           <div className="relative z-10 mx-auto max-w-6xl">
-            <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-[rgba(23,24,21,0.12)] bg-[#FAF8F4]/75 px-3.5 py-1.5 backdrop-blur-sm">
+            <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-[rgba(23,24,21,0.12)] bg-[#FAF8F4]/92 px-3.5 py-1.5">
               <span className="h-2 w-2 rounded-full bg-[#7957E8]" />
               <span className="text-xs font-medium tracking-tight text-[#171815]">
                 {content.eyebrow}

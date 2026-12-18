@@ -52,7 +52,7 @@ export const InteractiveScene: React.FC<InteractiveSceneProps> = ({
           powerPreference: 'low-power',
         });
         renderer.setPixelRatio(
-          Math.min(window.devicePixelRatio || 1, 1.5)
+          Math.min(window.devicePixelRatio || 1, 1.25)
         );
         renderer.setSize(width, height);
         renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -74,22 +74,41 @@ export const InteractiveScene: React.FC<InteractiveSceneProps> = ({
         const INTRO_MS = 950;
         let lastLabel: string | null = null;
 
-        const renderFrame = () => {
-          if (disposed) return;
+        let scrollProgress = 0.5;
+        const updateScrollProgress = () => {
+          if (!container || !inView) return;
+          const rect = container.getBoundingClientRect();
+          const vh = window.innerHeight || 900;
+          scrollProgress = Math.max(
+            0,
+            Math.min(1, 1 - (rect.top + rect.height * 0.5) / (vh + rect.height))
+          );
+        };
+        updateScrollProgress();
+
+        const startLoop = () => {
+          if (disposed || frameId !== 0 || !inView || document.hidden) return;
           frameId = requestAnimationFrame(renderFrame);
-          if (!inView || document.hidden) return;
+        };
+
+        const stopLoop = () => {
+          if (frameId !== 0) {
+            cancelAnimationFrame(frameId);
+            frameId = 0;
+          }
+        };
+
+        let lastRender = 0;
+        const renderFrame = (now = performance.now()) => {
+          frameId = 0;
+          if (disposed || !inView || document.hidden) return;
+          frameId = requestAnimationFrame(renderFrame);
+          if (now - lastRender < 27) return;
+          lastRender = now;
 
           const t = clock.getElapsedTime();
           const introProgress = Math.min(1, (performance.now() - introStart) / INTRO_MS);
           const introScale = 0.78 + 0.22 * easeOutCubic(introProgress);
-
-          // Normalized scroll progress of this canvas inside viewport [0, 1]
-          const rect = container.getBoundingClientRect();
-          const vh = window.innerHeight || 900;
-          const scrollProgress = Math.max(
-            0,
-            Math.min(1, 1 - (rect.top + rect.height * 0.5) / (vh + rect.height))
-          );
 
           // Raycast hover detection only when pointer actually moved (avoids per-frame overhead)
           let activeLabel: string | null = lastLabel;
@@ -172,10 +191,29 @@ export const InteractiveScene: React.FC<InteractiveSceneProps> = ({
         observer = new IntersectionObserver(
           (entries) => {
             inView = entries[0]?.isIntersecting ?? true;
+            if (inView && !document.hidden) {
+              updateScrollProgress();
+              startLoop();
+            } else {
+              stopLoop();
+            }
           },
           { threshold: 0.05 }
         );
         observer.observe(container);
+
+        const onVisibilityChange = () => {
+          if (document.hidden) {
+            stopLoop();
+          } else if (inView) {
+            startLoop();
+          }
+        };
+        document.addEventListener('visibilitychange', onVisibilityChange);
+        window.addEventListener('scroll', updateScrollProgress, {
+          passive: true,
+          capture: true,
+        });
 
         const onResize = () => {
           if (!container || !renderer) return;
@@ -184,10 +222,16 @@ export const InteractiveScene: React.FC<InteractiveSceneProps> = ({
           camera.aspect = w / h;
           camera.updateProjectionMatrix();
           renderer.setSize(w, h);
+          updateScrollProgress();
         };
 
         window.addEventListener('resize', onResize);
-        cleanupResize = () => window.removeEventListener('resize', onResize);
+        cleanupResize = () => {
+          stopLoop();
+          document.removeEventListener('visibilitychange', onVisibilityChange);
+          window.removeEventListener('scroll', updateScrollProgress, { capture: true });
+          window.removeEventListener('resize', onResize);
+        };
         disposeScene = () => {
           comp.geometries.forEach((g) => g.dispose());
           mats.dispose();
@@ -197,10 +241,15 @@ export const InteractiveScene: React.FC<InteractiveSceneProps> = ({
       }
     };
 
-    init();
+    const introActive = document.documentElement.dataset.sectionIntro === '1';
+    const startTimer = introActive ? window.setTimeout(init, 900) : 0;
+    if (!introActive) {
+      init();
+    }
 
     return () => {
       disposed = true;
+      if (startTimer) window.clearTimeout(startTimer);
       cancelAnimationFrame(frameId);
       observer?.disconnect();
       cleanupResize?.();

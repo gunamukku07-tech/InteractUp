@@ -48,7 +48,7 @@ export const HeroOrbitalScene: React.FC<HeroOrbitalSceneProps> = ({
           antialias: true,
           powerPreference: 'low-power',
         });
-        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.25));
         renderer.setSize(width, height);
         container.innerHTML = '';
         container.appendChild(renderer.domElement);
@@ -170,12 +170,16 @@ export const HeroOrbitalScene: React.FC<HeroOrbitalSceneProps> = ({
 
         let targetX = 0;
         let targetY = 0;
+        let cachedRect = container.getBoundingClientRect();
+
+        const updateRect = () => {
+          if (container) cachedRect = container.getBoundingClientRect();
+        };
 
         const onPointerMove = (e: PointerEvent) => {
-          if (isDraggingRef.current) return;
-          const rect = container.getBoundingClientRect();
-          const cx = rect.left + rect.width / 2;
-          const cy = rect.top + rect.height / 2;
+          if (isDraggingRef.current || !isVisible) return;
+          const cx = cachedRect.left + cachedRect.width / 2;
+          const cy = cachedRect.top + cachedRect.height / 2;
           const dx = Math.max(-1, Math.min(1, (e.clientX - cx) / 300));
           const dy = Math.max(-1, Math.min(1, (e.clientY - cy) / 300));
           targetY = dx * 0.92;
@@ -183,6 +187,7 @@ export const HeroOrbitalScene: React.FC<HeroOrbitalSceneProps> = ({
         };
 
         window.addEventListener('pointermove', onPointerMove, { passive: true });
+        window.addEventListener('scroll', updateRect, { passive: true, capture: true });
 
         const onResize = () => {
           if (!container || !renderer) return;
@@ -191,26 +196,60 @@ export const HeroOrbitalScene: React.FC<HeroOrbitalSceneProps> = ({
           camera.aspect = w / h;
           camera.updateProjectionMatrix();
           renderer.setSize(w, h);
+          updateRect();
         };
         window.addEventListener('resize', onResize);
-
-        const observer = new IntersectionObserver(
-          ([entry]) => {
-            isVisible = entry?.isIntersecting ?? true;
-          },
-          { threshold: 0.05 }
-        );
-        observer.observe(container);
 
         const clock = new THREE.Clock();
         let accumulatedSpin = 0;
         let dragRotX = 0;
         let dragRotY = 0;
 
-        const animate = () => {
-          if (isDisposed) return;
+        const startLoop = () => {
+          if (isDisposed || frameId !== 0 || !isVisible || document.hidden) return;
           frameId = requestAnimationFrame(animate);
-          if (!isVisible || document.hidden) return;
+        };
+
+        const stopLoop = () => {
+          if (frameId !== 0) {
+            cancelAnimationFrame(frameId);
+            frameId = 0;
+          }
+        };
+
+        const observer = new IntersectionObserver(
+          ([entry]) => {
+            isVisible = entry?.isIntersecting ?? true;
+            if (entry?.boundingClientRect) {
+              cachedRect = entry.boundingClientRect;
+            }
+            if (isVisible && !document.hidden) {
+              startLoop();
+            } else {
+              stopLoop();
+            }
+          },
+          { threshold: 0.05 }
+        );
+        observer.observe(container);
+
+        const onVisibilityChange = () => {
+          if (document.hidden) {
+            stopLoop();
+          } else if (isVisible) {
+            startLoop();
+          }
+        };
+        document.addEventListener('visibilitychange', onVisibilityChange);
+
+        let lastRender = 0;
+        const animate = (now = performance.now()) => {
+          frameId = 0;
+          if (isDisposed || !isVisible || document.hidden) return;
+          frameId = requestAnimationFrame(animate);
+          const minInterval = isDraggingRef.current ? 16 : 28;
+          if (now - lastRender < minInterval) return;
+          lastRender = now;
 
           const t = clock.getElapsedTime();
           if (pulseBoostRef.current > 0.005) {
@@ -259,8 +298,11 @@ export const HeroOrbitalScene: React.FC<HeroOrbitalSceneProps> = ({
         animate();
 
         cleanupFns = () => {
+          stopLoop();
           observer.disconnect();
+          document.removeEventListener('visibilitychange', onVisibilityChange);
           window.removeEventListener('pointermove', onPointerMove);
+          window.removeEventListener('scroll', updateRect, { capture: true });
           window.removeEventListener('resize', onResize);
           coreGeo.dispose();
           coreMat.dispose();

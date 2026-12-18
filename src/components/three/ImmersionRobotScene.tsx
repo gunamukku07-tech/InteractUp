@@ -58,7 +58,7 @@ export const ImmersionRobotScene: React.FC<ImmersionRobotSceneProps> = ({
           powerPreference: 'low-power',
         });
         renderer.setPixelRatio(
-          Math.min(window.devicePixelRatio || 1, 1.5)
+          Math.min(window.devicePixelRatio || 1, 1.25)
         );
         renderer.setSize(width, height);
         renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -83,8 +83,8 @@ export const ImmersionRobotScene: React.FC<ImmersionRobotSceneProps> = ({
         const keyLight = new THREE.DirectionalLight('#fff3e6', 1.7);
         keyLight.position.set(-3, 5, 4);
         keyLight.castShadow = true;
-        keyLight.shadow.mapSize.set(isMobile ? 512 : 1024, isMobile ? 512 : 1024);
-        keyLight.shadow.radius = 6;
+        keyLight.shadow.mapSize.set(512, 512);
+        keyLight.shadow.radius = 4;
         keyLight.shadow.bias = -0.0005;
         scene.add(keyLight);
 
@@ -635,10 +635,37 @@ export const ImmersionRobotScene: React.FC<ImmersionRobotSceneProps> = ({
         let lastFaceY = 99;
         let lastBlink = -1;
 
-        const renderFrame = () => {
-          if (disposed) return;
+        let scrollP = 0.5;
+        const updateScrollP = () => {
+          if (!container || !inView) return;
+          const rect = container.getBoundingClientRect();
+          const vh = window.innerHeight || 900;
+          scrollP = Math.max(
+            0,
+            Math.min(1, 1 - (rect.top + rect.height * 0.5) / (vh + rect.height))
+          );
+        };
+        updateScrollP();
+
+        const startLoop = () => {
+          if (disposed || frameId !== 0 || !inView || document.hidden) return;
           frameId = requestAnimationFrame(renderFrame);
-          if (!inView || document.hidden) return;
+        };
+
+        const stopLoop = () => {
+          if (frameId !== 0) {
+            cancelAnimationFrame(frameId);
+            frameId = 0;
+          }
+        };
+
+        let lastRender = 0;
+        const renderFrame = (now = performance.now()) => {
+          frameId = 0;
+          if (disposed || !inView || document.hidden) return;
+          frameId = requestAnimationFrame(renderFrame);
+          if (now - lastRender < 27) return;
+          lastRender = now;
 
           const t = clock.getElapsedTime();
           const introP = easeOutCubic(
@@ -648,14 +675,6 @@ export const ImmersionRobotScene: React.FC<ImmersionRobotSceneProps> = ({
           // Smooth pointer damping (6% per frame)
           smoothPtrX += (pointerRef.current.x - smoothPtrX) * 0.06;
           smoothPtrY += (pointerRef.current.y - smoothPtrY) * 0.06;
-
-          // Scroll progress of container
-          const rect = container.getBoundingClientRect();
-          const vh = window.innerHeight || 900;
-          const scrollP = Math.max(
-            0,
-            Math.min(1, 1 - (rect.top + rect.height * 0.5) / (vh + rect.height))
-          );
 
           // Intro scale & pedestal landing
           const scale = 0.55 + 0.45 * introP;
@@ -735,10 +754,29 @@ export const ImmersionRobotScene: React.FC<ImmersionRobotSceneProps> = ({
         const observer = new IntersectionObserver(
           (entries) => {
             inView = entries[0]?.isIntersecting ?? true;
+            if (inView && !document.hidden) {
+              updateScrollP();
+              startLoop();
+            } else {
+              stopLoop();
+            }
           },
           { threshold: 0.05 }
         );
         observer.observe(container);
+
+        const onVisibilityChange = () => {
+          if (document.hidden) {
+            stopLoop();
+          } else if (inView) {
+            startLoop();
+          }
+        };
+        document.addEventListener('visibilitychange', onVisibilityChange);
+        window.addEventListener('scroll', updateScrollP, {
+          passive: true,
+          capture: true,
+        });
 
         const onResize = () => {
           if (!container || !renderer) return;
@@ -747,11 +785,15 @@ export const ImmersionRobotScene: React.FC<ImmersionRobotSceneProps> = ({
           camera.aspect = w / h;
           camera.updateProjectionMatrix();
           renderer.setSize(w, h);
+          updateScrollP();
         };
         window.addEventListener('resize', onResize);
 
         cleanupFns.push(() => {
+          stopLoop();
           observer.disconnect();
+          document.removeEventListener('visibilitychange', onVisibilityChange);
+          window.removeEventListener('scroll', updateScrollP, { capture: true });
           window.removeEventListener('resize', onResize);
           geos.forEach((g) => g.dispose());
           mats.forEach((m) => m.dispose());
@@ -764,10 +806,17 @@ export const ImmersionRobotScene: React.FC<ImmersionRobotSceneProps> = ({
       }
     };
 
-    init();
+    // Defer heavy Three.js + PMREM shader compilation until the 850ms section
+    // intro slide-in finishes so the overlay animates smoothly at 60fps.
+    const introActive = document.documentElement.dataset.sectionIntro === '1';
+    const startTimer = introActive ? window.setTimeout(init, 900) : 0;
+    if (!introActive) {
+      init();
+    }
 
     return () => {
       disposed = true;
+      if (startTimer) window.clearTimeout(startTimer);
       cancelAnimationFrame(frameId);
       cleanupFns.forEach((fn) => fn());
       if (renderer) {

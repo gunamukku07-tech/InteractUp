@@ -45,7 +45,6 @@
     color: #77766F;
     font-family: "Inter", system-ui, -apple-system, sans-serif;
     line-height: 1.55;
-    scroll-behavior: smooth;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     overflow-x: hidden;
@@ -80,12 +79,15 @@
 }
 
 .glass-panel {
-  background: rgba(250, 248, 244, 0.88);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
+  background: rgba(250, 248, 244, 0.92);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
   border: 1px solid rgba(23, 24, 21, 0.10);
   box-shadow: 0 2px 10px rgba(23, 24, 21, 0.04);
-  transition: all 260ms var(--ease-fluid);
+  transition: transform 260ms var(--ease-fluid),
+    box-shadow 260ms var(--ease-fluid),
+    border-color 260ms var(--ease-fluid),
+    background-color 260ms var(--ease-fluid);
 }
 
 .surface-card {
@@ -108,12 +110,13 @@
   color: #171815;
 }
 
-/* Vela-inspired SVG Fractal Noise Grain */
+/* Lightweight GPU-cached editorial grain */
 .vela-grain {
-  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
-  opacity: 0.16;
-  mix-blend-mode: multiply;
+  background-image: radial-gradient(rgba(23, 24, 21, 0.05) 0.75px, transparent 0);
+  background-size: 4px 4px;
+  opacity: 0.6;
   pointer-events: none;
+  contain: strict;
 }
 
 /* Vela Icon Tint Technique */
@@ -210,10 +213,60 @@
   animation: orbit-spin-reverse 18s linear infinite;
 }
 
+@keyframes ambient-pulse-slow {
+  0%, 100% { opacity: 0.55; }
+  50% { opacity: 0.78; }
+}
+
+@keyframes ambient-float-1 {
+  0%, 100% { transform: translate3d(0, 0, 0) rotate(10deg) scale(1); }
+  50% { transform: translate3d(0, -22px, 0) rotate(32deg) scale(1.08); }
+}
+
+@keyframes ambient-float-2 {
+  0%, 100% { transform: translate3d(0, 0, 0) rotate(0deg) scale(1); }
+  50% { transform: translate3d(0, 18px, 0) rotate(-28deg) scale(1.1); }
+}
+
+@keyframes ambient-float-3 {
+  0%, 100% { transform: translate3d(0, 0, 0) rotate(18deg); }
+  50% { transform: translate3d(0, -16px, 0) rotate(45deg); }
+}
+
+@keyframes ambient-dash {
+  from { stroke-dashoffset: 0; }
+  to { stroke-dashoffset: -48; }
+}
+
+.ambient-pulse-slow {
+  animation: ambient-pulse-slow 12s ease-in-out infinite;
+}
+
+.ambient-float-1 {
+  animation: ambient-float-1 7.5s ease-in-out infinite;
+}
+
+.ambient-float-2 {
+  animation: ambient-float-2 9s ease-in-out infinite;
+}
+
+.ambient-float-3 {
+  animation: ambient-float-3 8.5s ease-in-out infinite;
+}
+
+.ambient-dash {
+  animation: ambient-dash 10s linear infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .skeleton-shimmer,
   .css-orbit-ring,
-  .css-orbit-ring-reverse {
+  .css-orbit-ring-reverse,
+  .ambient-pulse-slow,
+  .ambient-float-1,
+  .ambient-float-2,
+  .ambient-float-3,
+  .ambient-dash {
     animation: none !important;
   }
 }

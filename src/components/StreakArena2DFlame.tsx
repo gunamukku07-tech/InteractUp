@@ -145,7 +145,16 @@ export const StreakArena2DFlame: React.FC<StreakArena2DFlameProps> = ({
   const emberRefs = useRef<(SVGCircleElement | null)[]>([]);
 
   const pointerRef = useRef({ x: 0, y: 0, hovered: false });
+  const boostRef = useRef(0);
   const [hovered, setHovered] = useState(false);
+
+  useEffect(() => {
+    const onBoost = () => {
+      boostRef.current = 1.0;
+    };
+    window.addEventListener('interactup:streak-flame-boost', onBoost);
+    return () => window.removeEventListener('interactup:streak-flame-boost', onBoost);
+  }, []);
 
   useEffect(() => {
     const container = containerRef.current;
@@ -163,9 +172,36 @@ export const StreakArena2DFlame: React.FC<StreakArena2DFlameProps> = ({
     let smoothPy = 0;
     let smoothHover = 0;
 
+    const loop = () => {
+      rafId = 0;
+      if (disposed || !inView || document.hidden) return;
+      rafId = requestAnimationFrame(loop);
+      const t = (performance.now() - startTime) / 1000;
+      renderFrame(t);
+    };
+
+    const startLoop = () => {
+      if (disposed || rafId !== 0 || !inView || document.hidden || prefersReducedMotion) {
+        return;
+      }
+      rafId = requestAnimationFrame(loop);
+    };
+
+    const stopLoop = () => {
+      if (rafId !== 0) {
+        cancelAnimationFrame(rafId);
+        rafId = 0;
+      }
+    };
+
     const observer = new IntersectionObserver(
       (entries) => {
         inView = entries.some((e) => e.isIntersecting);
+        if (inView && !document.hidden) {
+          startLoop();
+        } else {
+          stopLoop();
+        }
       },
       { threshold: 0.05 }
     );
@@ -177,20 +213,32 @@ export const StreakArena2DFlame: React.FC<StreakArena2DFlameProps> = ({
       smoothPx += (pointerRef.current.x - smoothPx) * 0.08;
       smoothPy += (pointerRef.current.y - smoothPy) * 0.08;
 
-      backPathRef.current?.setAttribute('d', buildBackRedFlamePath(t));
-      const mainD = buildMainOrangeFlamePath(t);
+      boostRef.current *= 0.968;
+      const ignition = boostRef.current;
+
+      // Natural ignition flicker & brightness surge without enlarging flame dimensions
+      const animT = t * (1 + ignition * 0.45);
+      backPathRef.current?.setAttribute('d', buildBackRedFlamePath(animT));
+      const mainD = buildMainOrangeFlamePath(animT);
       mainPathRef.current?.setAttribute('d', mainD);
       highlightPathRef.current?.setAttribute('d', mainD);
-      midPathRef.current?.setAttribute('d', buildMidBrightFlamePath(t));
-      innerPathRef.current?.setAttribute('d', buildGoldenInnerPath(t));
-      corePathRef.current?.setAttribute('d', buildCoreYellowPath(t));
+      midPathRef.current?.setAttribute('d', buildMidBrightFlamePath(animT));
+      innerPathRef.current?.setAttribute('d', buildGoldenInnerPath(animT));
+      corePathRef.current?.setAttribute('d', buildCoreYellowPath(animT));
 
-      // Subtle brightness & ambient glow breath
-      const breath = 0.5 + 0.5 * Math.sin(t * 2.8);
+      // Subtle brightness & ambient glow breath + natural ignition flare
+      const breath = 0.5 + 0.5 * Math.sin(animT * 2.8);
       if (glowRef.current) {
         glowRef.current.setAttribute(
           'opacity',
-          (0.32 + breath * 0.1 + smoothHover * 0.14).toFixed(3)
+          Math.min(0.9, 0.32 + breath * 0.1 + smoothHover * 0.14 + ignition * 0.45).toFixed(3)
+        );
+      }
+
+      if (coreLayerRef.current) {
+        coreLayerRef.current.setAttribute(
+          'opacity',
+          Math.min(1, 0.9 + ignition * 0.1).toFixed(3)
         );
       }
 
@@ -208,19 +256,19 @@ export const StreakArena2DFlame: React.FC<StreakArena2DFlameProps> = ({
         `translate(${(smoothPx * 8).toFixed(2)}, ${(smoothPy * 5).toFixed(2)})`
       );
 
-      // Continuous rising embers
+      // Continuous rising embers (bursts naturally during ignition)
       EMBERS.forEach((em, idx) => {
         const el = emberRefs.current[idx];
         if (!el) return;
-        const life = ((t * em.speed + em.phase) % 1 + 1) % 1;
+        const life = ((animT * em.speed + em.phase) % 1 + 1) % 1;
         const x =
           em.baseX +
           Math.sin(life * Math.PI * em.swayFreq + em.phase * 6) * em.swayAmp +
           smoothPx * 4;
         const y = em.startY - life * em.travelY;
         const fade = Math.sin(life * Math.PI);
-        const hoverScale = em.hoverOnly ? smoothHover : 1;
-        const opacity = fade * (0.88 + smoothHover * 0.12) * hoverScale;
+        const hoverScale = em.hoverOnly ? Math.max(smoothHover, ignition) : 1;
+        const opacity = fade * Math.min(1, 0.88 + smoothHover * 0.12 + ignition * 0.18) * hoverScale;
         const r = em.radius * (0.55 + fade * 0.6);
 
         el.setAttribute('cx', x.toFixed(2));
@@ -230,22 +278,25 @@ export const StreakArena2DFlame: React.FC<StreakArena2DFlameProps> = ({
       });
     };
 
+    const onVisibilityChange = () => {
+      if (document.hidden) {
+        stopLoop();
+      } else if (inView) {
+        startLoop();
+      }
+    };
+
     if (prefersReducedMotion) {
       renderFrame(0.4);
     } else {
-      const loop = () => {
-        if (disposed) return;
-        rafId = requestAnimationFrame(loop);
-        if (!inView || document.hidden) return;
-        const t = (performance.now() - startTime) / 1000;
-        renderFrame(t);
-      };
+      document.addEventListener('visibilitychange', onVisibilityChange);
       loop();
     }
 
     return () => {
       disposed = true;
-      cancelAnimationFrame(rafId);
+      stopLoop();
+      document.removeEventListener('visibilitychange', onVisibilityChange);
       observer.disconnect();
     };
   }, []);
@@ -384,8 +435,8 @@ export const StreakArena2DFlame: React.FC<StreakArena2DFlameProps> = ({
           />
         </g>
 
-        {/* Main vibrant orange + bright orange layered flames */}
-        <g ref={midLayerRef} filter="url(#flameIllustTexture)">
+        {/* Main vibrant orange + bright orange layered flames (no per-frame feTurbulence CPU filter) */}
+        <g ref={midLayerRef}>
           <path
             ref={mainPathRef}
             d={buildMainOrangeFlamePath(0)}
