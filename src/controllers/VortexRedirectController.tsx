@@ -85,8 +85,15 @@ export const VortexRedirectProvider: React.FC<{ children: React.ReactNode }> = (
       }
 
       window.setTimeout(() => {
-        // Open strictly once in a new tab
-        window.open(url, '_blank', 'noopener,noreferrer');
+        // Open without 'noopener' feature string so browsers return the WindowProxy when allowed
+        // (passing 'noopener' always returns null per HTML spec, making blocked vs allowed indistinguishable).
+        const popup = window.open(url, '_blank');
+        if (popup) {
+          popup.opener = null;
+        } else {
+          // Popup was blocked by the browser on deployed origin — fall back to direct navigation
+          window.location.assign(url);
+        }
 
         // Smoothly restore the website in-place without refreshing or resetting scroll
         window.setTimeout(() => {
@@ -103,7 +110,7 @@ export const VortexRedirectProvider: React.FC<{ children: React.ReactNode }> = (
           setVortex(null);
           busyRef.current = false;
         }, 300);
-      }, 1040);
+      }, 880);
     },
     [prefersReducedMotion, playSound]
   );
