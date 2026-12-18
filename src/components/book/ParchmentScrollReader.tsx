@@ -175,7 +175,10 @@ export const ParchmentScrollReader: React.FC<ParchmentScrollReaderProps> = ({
   const halfWidth = parchmentWidth / 2;
 
   return (
-    <div className="relative z-20 flex h-full w-full items-center justify-center px-3 py-6 sm:px-6 sm:py-10">
+    <div
+      onClick={onRequestClose}
+      className="relative z-20 flex h-full w-full cursor-pointer items-center justify-center px-3 py-6 sm:px-6 sm:py-10"
+    >
       {/* Stage: glides from clicked icon -> center before unrolling; rolls to middle first, then slowly merges into respective icon */}
       <motion.div
         initial={

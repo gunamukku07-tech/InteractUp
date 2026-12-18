@@ -123,8 +123,14 @@ export const NavigationItem: React.FC<NavigationItemProps> = ({
         )}
 
         {/* Icon Container */}
-        <span
-          className={`relative z-10 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg transition-all duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+        <motion.span
+          animate={
+            clicked
+              ? { scale: [1, 0.84, 1.14, 1], rotate: [0, -8, 6, 0] }
+              : { scale: 1, rotate: 0 }
+          }
+          transition={{ duration: 0.34, ease: [0.22, 1, 0.36, 1] }}
+          className={`relative z-10 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg transition-colors duration-200 ${
             isActive
               ? 'bg-white/15 text-white'
               : 'bg-[#F2EFE8] text-[#171815]/75 group-hover:bg-white group-hover:text-[#171815]'
@@ -137,7 +143,7 @@ export const NavigationItem: React.FC<NavigationItemProps> = ({
             clicked={clicked}
             size={17}
           />
-        </span>
+        </motion.span>
 
         {/* Label & Badge */}
         {!collapsed && (

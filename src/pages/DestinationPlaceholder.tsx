@@ -77,6 +77,11 @@ const NationalCommitteeDirectory = lazy(() =>
     default: m.NationalCommitteeDirectory,
   }))
 );
+const ProposalRequestModal = lazy(() =>
+  import('../components/ProposalRequestModal').then((m) => ({
+    default: m.ProposalRequestModal,
+  }))
+);
 import { ChecklistAchievementOverlay } from '../components/ChecklistAchievementOverlay';
 import { SendButtonRocketLaunch } from '../components/SendButtonRocketLaunch';
 import { useBookReader } from '../components/book/BookReaderProvider';
@@ -155,6 +160,7 @@ export const DestinationPlaceholder: React.FC<DestinationPlaceholderProps> = ({
   const [quickNote, setQuickNote] = useState('');
   const [noteStatus, setNoteStatus] = useState<'idle' | 'error' | 'sent'>('idle');
   const [rocketLaunchKey, setRocketLaunchKey] = useState(0);
+  const [proposalModalOpen, setProposalModalOpen] = useState(false);
   const [isLaunching, setIsLaunching] = useState(false);
   const launchTimersRef = useRef<number[]>([]);
 
@@ -354,12 +360,30 @@ export const DestinationPlaceholder: React.FC<DestinationPlaceholderProps> = ({
                       )}
                     </button>
                   ))}
-                </motion.div>
+                  {/* Tailored Institutional Proposal Form Modal */}
+      {proposalModalOpen && (
+        <Suspense fallback={null}>
+          <ProposalRequestModal
+            open={proposalModalOpen}
+            onClose={() => setProposalModalOpen(false)}
+          />
+        </Suspense>
+      )}
+    </motion.div>
               )}
             </AnimatePresence>
           </div>
         </div>
-      </motion.div>
+        {/* Tailored Institutional Proposal Form Modal */}
+      {proposalModalOpen && (
+        <Suspense fallback={null}>
+          <ProposalRequestModal
+            open={proposalModalOpen}
+            onClose={() => setProposalModalOpen(false)}
+          />
+        </Suspense>
+      )}
+    </motion.div>
 
       {/* Apple-style Liquid Glass Immersion Labs Section Header */}
       {destination.id === 'immersion' && (
@@ -409,10 +433,8 @@ export const DestinationPlaceholder: React.FC<DestinationPlaceholderProps> = ({
           <button
             type="button"
             onClick={() => {
-              playSound('tabSwitch');
-              document
-                .getElementById('immersion-investment')
-                ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+              playSound('modalOpen');
+              setProposalModalOpen(true);
             }}
             className="rounded-xl bg-[#171815] px-3.5 py-1.5 text-xs font-semibold text-[#FAF8F4] transition-colors hover:bg-[#6D4AFF]"
           >
@@ -431,7 +453,16 @@ export const DestinationPlaceholder: React.FC<DestinationPlaceholderProps> = ({
           >
             <SpeakerBoothStudio />
           </Suspense>
-        </motion.div>
+          {/* Tailored Institutional Proposal Form Modal */}
+      {proposalModalOpen && (
+        <Suspense fallback={null}>
+          <ProposalRequestModal
+            open={proposalModalOpen}
+            onClose={() => setProposalModalOpen(false)}
+          />
+        </Suspense>
+      )}
+    </motion.div>
       ) : (
         <motion.section
           variants={itemVariants}
@@ -455,7 +486,16 @@ export const DestinationPlaceholder: React.FC<DestinationPlaceholderProps> = ({
                 className="inline-flex h-12 w-12 items-center justify-center rounded-2xl border border-[rgba(23,24,21,0.12)] bg-white/92 text-[#171815]"
               >
                 <AnimatedNavigationIcon id={destination.id} active size={24} />
-              </motion.div>
+                {/* Tailored Institutional Proposal Form Modal */}
+      {proposalModalOpen && (
+        <Suspense fallback={null}>
+          <ProposalRequestModal
+            open={proposalModalOpen}
+            onClose={() => setProposalModalOpen(false)}
+          />
+        </Suspense>
+      )}
+    </motion.div>
 
               <div>
                 <h1 className="font-display text-3xl font-medium tracking-[-0.03em] text-[#171815] sm:text-5xl">
@@ -593,7 +633,16 @@ export const DestinationPlaceholder: React.FC<DestinationPlaceholderProps> = ({
           <Sparkles className="h-3.5 w-3.5 text-[#9075E8]" />
           {visibleCards.length} curated items
         </span>
-      </motion.div>
+        {/* Tailored Institutional Proposal Form Modal */}
+      {proposalModalOpen && (
+        <Suspense fallback={null}>
+          <ProposalRequestModal
+            open={proposalModalOpen}
+            onClose={() => setProposalModalOpen(false)}
+          />
+        </Suspense>
+      )}
+    </motion.div>
 
       {/* Distinctive Route Layout Archetypes */}
       <AnimatePresence mode="popLayout">
@@ -674,7 +723,16 @@ export const DestinationPlaceholder: React.FC<DestinationPlaceholderProps> = ({
               </InteractiveCard>
             );
           })}
-        </motion.div>
+          {/* Tailored Institutional Proposal Form Modal */}
+      {proposalModalOpen && (
+        <Suspense fallback={null}>
+          <ProposalRequestModal
+            open={proposalModalOpen}
+            onClose={() => setProposalModalOpen(false)}
+          />
+        </Suspense>
+      )}
+    </motion.div>
       </AnimatePresence>
       </div>
       )}
@@ -947,6 +1005,15 @@ export const DestinationPlaceholder: React.FC<DestinationPlaceholderProps> = ({
 
       {/* Reusable Section-End Centralized Application Portal */}
       <CentralizedApplicationPortal sectionId={destination.id} />
+      {/* Tailored Institutional Proposal Form Modal */}
+      {proposalModalOpen && (
+        <Suspense fallback={null}>
+          <ProposalRequestModal
+            open={proposalModalOpen}
+            onClose={() => setProposalModalOpen(false)}
+          />
+        </Suspense>
+      )}
     </motion.div>
   );
 };

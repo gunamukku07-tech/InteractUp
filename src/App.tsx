@@ -27,6 +27,7 @@ import { GlobalSidebar } from './components/GlobalSidebar';
 import { MobileNavigationDrawer } from './components/MobileNavigationDrawer';
 import { TopBar } from './components/TopBar';
 import { CrackOpenIntro } from './components/CrackOpenIntro';
+import { GenieLampCompanion } from './components/GenieLampCompanion';
 import { PageTransition } from './components/PageTransition';
 import { ScrollProgressBar } from './components/ScrollProgressBar';
 import { SectionIntroOverlay } from './components/SectionIntroOverlay';
@@ -64,6 +65,7 @@ const AppShell: React.FC = () => {
   playSoundRef.current = playSound;
   const isFirstRouteRef = useRef(true);
   const prevPathRef = useRef(location.pathname);
+  const visitedSectionsRef = useRef<Set<string>>(new Set());
   const mainRef = useRef<HTMLElement | null>(null);
 
   const handleLoaderReady = useCallback(() => {
@@ -71,25 +73,35 @@ const AppShell: React.FC = () => {
   }, []);
 
   useEffect(() => {
+    const dest =
+      NAV_DESTINATIONS.find((d) =>
+        d.path === '/'
+          ? location.pathname === '/'
+          : location.pathname.startsWith(d.path)
+      ) ?? NAV_DESTINATIONS[0];
+
     if (isFirstRouteRef.current) {
       isFirstRouteRef.current = false;
       prevPathRef.current = location.pathname;
+      visitedSectionsRef.current.add(dest.id);
       return;
     }
     if (prevPathRef.current !== location.pathname) {
       prevPathRef.current = location.pathname;
       mainRef.current?.scrollTo({ top: 0, behavior: 'auto' });
-      const dest =
-        NAV_DESTINATIONS.find((d) =>
-          d.path === '/'
-            ? location.pathname === '/'
-            : location.pathname.startsWith(d.path)
-        ) ?? NAV_DESTINATIONS[0];
-      const intro =
-        SECTION_INTROS[dest.id as SectionIntroVisualId] ??
-        SECTION_INTROS['home-lounge'];
-      document.documentElement.dataset.sectionIntro = '1';
-      setActiveIntro(intro);
+
+      if (!visitedSectionsRef.current.has(dest.id)) {
+        visitedSectionsRef.current.add(dest.id);
+        const intro =
+          SECTION_INTROS[dest.id as SectionIntroVisualId] ??
+          SECTION_INTROS['home-lounge'];
+        document.documentElement.dataset.sectionIntro = '1';
+        setActiveIntro(intro);
+      } else {
+        document.documentElement.dataset.sectionIntro = '0';
+        setActiveIntro(null);
+      }
+
       playSoundRef.current('pageChange');
     }
   }, [location.pathname]);
@@ -117,6 +129,7 @@ const AppShell: React.FC = () => {
     >
       <AmbientMotionField />
       <CrackOpenIntro onReady={handleLoaderReady} />
+      <GenieLampCompanion />
 
       {/* Persistent Desktop/Tablet Sidebar */}
       <GlobalSidebar

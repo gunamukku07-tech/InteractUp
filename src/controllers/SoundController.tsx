@@ -53,6 +53,13 @@ export type SoundEffectType =
   | 'magicUp'
   | 'magicDown'
   | 'vortexPortal'
+  | 'genieAppear'
+  | 'doorOpen'
+  | 'immersionDoorOpen'
+  | 'arenaHover'
+  | 'arenaSelect'
+  | 'arenaCategory'
+  | 'arenaEntrance'
   // Compatibility aliases
   | 'toggle'
   | 'success'
@@ -109,6 +116,13 @@ const SOUND_COOLDOWNS: Partial<Record<SoundEffectType, number>> = {
   magicUp: 45,
   magicDown: 45,
   vortexPortal: 600,
+  genieAppear: 800,
+  doorOpen: 160,
+  immersionDoorOpen: 140,
+  arenaHover: 160,
+  arenaSelect: 90,
+  arenaCategory: 120,
+  arenaEntrance: 2500,
 };
 
 function createReverbImpulse(ctx: AudioContext, duration = 0.55, decay = 3.2): AudioBuffer {
@@ -630,6 +644,174 @@ export const SoundProvider: React.FC<{ children: React.ReactNode }> = ({
           pulseVisualizer(900);
           break;
         }
+
+        case 'genieAppear': {
+          // Slow, silky magical smoke whoosh + sparkling musical notes rising from the lamp
+          playVelvetWhoosh(200, 1250, 1.35, 0.34, 0);
+          playVelvetWhoosh(480, 1650, 1.05, 0.22, 0.25);
+          const genieNotes = [293.66, 369.99, 440.0, 554.37, 659.25, 739.99, 880.0, 1108.73];
+          genieNotes.forEach((freq, idx) => {
+            playGlassPluck(
+              freq,
+              0.68,
+              0.24 + idx * 0.01,
+              0.08 + idx * 0.115,
+              1.6,
+              0.82
+            );
+          });
+          pulseVisualizer(1300);
+          break;
+        }
+
+        case 'doorOpen': {
+          // Smooth cinematic wooden door unlatch + airy breeze + dreamy Lydian-9th chorus shimmer
+          const lpf = ctx.createBiquadFilter();
+          lpf.type = 'lowpass';
+          lpf.frequency.setValueAtTime(920, now);
+          lpf.connect(dryBus);
+          lpf.connect(wetBus);
+
+          // 1. Soft warm wooden door unlatch resonance
+          const latchOsc = ctx.createOscillator();
+          const latchEnv = ctx.createGain();
+          latchOsc.type = 'sine';
+          latchOsc.frequency.setValueAtTime(174.61, now);
+          latchOsc.frequency.exponentialRampToValueAtTime(108.0, now + 0.22);
+          latchEnv.gain.setValueAtTime(0.0001, now);
+          latchEnv.gain.linearRampToValueAtTime(Math.max(0.2, 0.28 * scale), now + 0.03);
+          latchEnv.gain.exponentialRampToValueAtTime(0.0001, now + 0.26);
+          latchOsc.connect(latchEnv);
+          latchEnv.connect(lpf);
+          latchOsc.start(now);
+          latchOsc.stop(now + 0.28);
+
+          // 2. Silky door-swing air breeze
+          playVelvetWhoosh(180, 640, 0.52, 0.22, 0.02);
+
+          // 3. Dreamy Cmaj9#11 cinematic shimmer (detuned sine pairs for warm chorus bloom)
+          const wonderChord = [261.63, 392.0, 493.88, 587.33, 739.99];
+          wonderChord.forEach((freq, idx) => {
+            const tStart = now + 0.04 + idx * 0.045;
+            [1, 1.0035].forEach((detune) => {
+              const osc = ctx.createOscillator();
+              const env = ctx.createGain();
+              const wetSend = ctx.createGain();
+              osc.type = 'sine';
+              osc.frequency.setValueAtTime(freq * detune, tStart);
+              const peak = Math.max(0.08, (0.13 - idx * 0.012) * scale);
+              env.gain.setValueAtTime(0.0001, tStart);
+              env.gain.linearRampToValueAtTime(peak, tStart + 0.12);
+              env.gain.exponentialRampToValueAtTime(0.0001, tStart + 0.95);
+              wetSend.gain.setValueAtTime(0.8, tStart);
+              osc.connect(env);
+              env.connect(lpf);
+              env.connect(wetSend);
+              wetSend.connect(wetBus);
+              osc.start(tStart);
+              osc.stop(tStart + 1.0);
+            });
+          });
+          pulseVisualizer(750);
+          break;
+        }
+
+        case 'immersionDoorOpen': {
+          // Unique twin-bolt ivory-and-brass double-door release + Dmaj9 harp cascade
+          const lpf = ctx.createBiquadFilter();
+          lpf.type = 'lowpass';
+          lpf.frequency.setValueAtTime(1650, now);
+          lpf.connect(dryBus);
+          lpf.connect(wetBus);
+
+          // 1. Twin staggered brass-bolt unlatch clicks
+          [
+            { delay: 0, startFreq: 1480, endFreq: 880 },
+            { delay: 0.055, startFreq: 1760, endFreq: 1040 },
+          ].forEach(({ delay, startFreq, endFreq }) => {
+            const t = now + delay;
+            const boltOsc = ctx.createOscillator();
+            const boltEnv = ctx.createGain();
+            boltOsc.type = 'triangle';
+            boltOsc.frequency.setValueAtTime(startFreq, t);
+            boltOsc.frequency.exponentialRampToValueAtTime(endFreq, t + 0.08);
+            boltEnv.gain.setValueAtTime(0.0001, t);
+            boltEnv.gain.linearRampToValueAtTime(Math.max(0.11, 0.16 * scale), t + 0.008);
+            boltEnv.gain.exponentialRampToValueAtTime(0.0001, t + 0.11);
+            boltOsc.connect(boltEnv);
+            boltEnv.connect(lpf);
+            boltOsc.start(t);
+            boltOsc.stop(t + 0.13);
+          });
+
+          // 2. Smooth twin-wing air glide
+          playVelvetWhoosh(240, 880, 0.56, 0.18, 0.03);
+
+          // 3. Uplifting Dmaj9 harp cascade (D4, F#4, A4, C#5, E5)
+          const dMaj9 = [293.66, 369.99, 440.0, 554.37, 659.25];
+          dMaj9.forEach((freq, idx) => {
+            const tStart = now + 0.045 + idx * 0.038;
+            const osc = ctx.createOscillator();
+            const harm = ctx.createOscillator();
+            const env = ctx.createGain();
+            const harmGain = ctx.createGain();
+            const wetSend = ctx.createGain();
+
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(freq, tStart);
+            harm.type = 'sine';
+            harm.frequency.setValueAtTime(freq * 2, tStart);
+
+            const peak = Math.max(0.075, (0.14 - idx * 0.012) * scale);
+            env.gain.setValueAtTime(0.0001, tStart);
+            env.gain.linearRampToValueAtTime(peak, tStart + 0.025);
+            env.gain.exponentialRampToValueAtTime(0.0001, tStart + 0.78);
+
+            harmGain.gain.setValueAtTime(0.18, tStart);
+            wetSend.gain.setValueAtTime(0.72, tStart);
+
+            osc.connect(env);
+            harm.connect(harmGain);
+            harmGain.connect(env);
+            env.connect(lpf);
+            env.connect(wetSend);
+            wetSend.connect(wetBus);
+
+            osc.start(tStart);
+            harm.start(tStart);
+            osc.stop(tStart + 0.82);
+            harm.stop(tStart + 0.82);
+          });
+          pulseVisualizer(980);
+          break;
+        }
+
+        case 'arenaHover':
+          // Delicate crystal chime on card hover
+          playGlassPluck(1174.66, 0.14, 0.09, 0, 2.2, 0.55);
+          break;
+
+        case 'arenaSelect':
+          // Subtle ascending magical sparkle on competition selection
+          playGlassPluck(659.25, 0.18, 0.14, 0, 2.0, 0.6);
+          playGlassPluck(987.77, 0.22, 0.13, 0.045, 2.2, 0.68);
+          playGlassPluck(1318.51, 0.26, 0.11, 0.09, 2.4, 0.75);
+          pulseVisualizer(240);
+          break;
+
+        case 'arenaCategory':
+          // Soft airy whoosh on category switch
+          playVelvetWhoosh(320, 920, 0.18, 0.16, 0);
+          playGlassPluck(783.99, 0.14, 0.09, 0.02, 1.6, 0.45);
+          pulseVisualizer(180);
+          break;
+
+        case 'arenaEntrance':
+          // Short subtle magical shimmer on section entrance
+          playGlassPluck(523.25, 0.24, 0.08, 0, 1.8, 0.65);
+          playGlassPluck(783.99, 0.28, 0.08, 0.06, 2.0, 0.7);
+          playGlassPluck(1046.5, 0.34, 0.07, 0.12, 2.2, 0.75);
+          break;
       }
     },
     [pulseVisualizer]

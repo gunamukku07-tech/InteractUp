@@ -1,4 +1,4 @@
-﻿@import "tailwindcss";
+@import "tailwindcss";
 
 :root,
 [data-theme="pastel"],
@@ -258,6 +258,31 @@
   animation: ambient-dash 10s linear infinite;
 }
 
+/* Global tactile click feedback for all interactive icons & buttons */
+button,
+[role="button"],
+a {
+  transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+button:active,
+[role="button"]:active,
+a:active {
+  transform: scale(0.96);
+}
+
+button svg,
+[role="button"] svg,
+a svg {
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+button:active svg,
+[role="button"]:active svg,
+a:active svg {
+  transform: scale(0.86) rotate(-4deg);
+}
+
 @media (prefers-reduced-motion: reduce) {
   .skeleton-shimmer,
   .css-orbit-ring,
@@ -268,5 +293,13 @@
   .ambient-float-3,
   .ambient-dash {
     animation: none !important;
+  }
+  button:active,
+  [role="button"]:active,
+  a:active,
+  button:active svg,
+  [role="button"]:active svg,
+  a:active svg {
+    transform: none !important;
   }
 }

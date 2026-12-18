@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { AnimatePresence, motion } from 'framer-motion';
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import {
   Award,
   Briefcase,
@@ -28,13 +28,11 @@ import {
   INTERACTUP_CREDITS_METRICS,
   LEARNING_OUTCOMES,
   MARKET_CHALLENGE_PILLARS,
-  MIND_GAMES,
-  MIND_GAME_CATEGORIES,
   MODULAR_SCHEDULE_DAYS,
   POST_IMMERSION_PATHWAYS,
   PROGRAMME_COVERAGE,
-  type MindGameCategory,
 } from '../config/immersionProgramme';
+import { MindGamesArenaSection } from './MindGamesArenaSection';
 import { ScrollReveal } from './motion/ScrollReveal';
 import { useSound } from '../controllers/SoundController';
 
@@ -46,9 +44,15 @@ const LANDMARK_CARD_BG = {
 
 export const ImmersionProgrammeModules: React.FC = () => {
   const { playSound } = useSound();
-  const [gameCategory, setGameCategory] = useState<'All' | MindGameCategory>('All');
-  const [selectedGameNum, setSelectedGameNum] = useState<string>('01');
+  const reducedMotion = Boolean(useReducedMotion());
+  const [openedPillars, setOpenedPillars] = useState<Record<string, boolean>>({});
   const [showAllLandmarks, setShowAllLandmarks] = useState(false);
+
+  const openPillarDoor = (num: string) => {
+    if (openedPillars[num]) return;
+    playSound('immersionDoorOpen');
+    setOpenedPillars((prev) => ({ ...prev, [num]: true }));
+  };
   const [activeLandmarkIdx, setActiveLandmarkIdx] = useState<number | null>(null);
   const [landmarkDir, setLandmarkDir] = useState<number>(0);
   const [landmarkOrigin, setLandmarkOrigin] = useState<{ x: number; y: number }>({
@@ -136,19 +140,6 @@ export const ImmersionProgrammeModules: React.FC = () => {
     [activeDayId]
   );
 
-  const filteredGames = useMemo(() => {
-    if (gameCategory === 'All') return MIND_GAMES;
-    return MIND_GAMES.filter((g) => g.category === gameCategory);
-  }, [gameCategory]);
-
-  const activeGame = useMemo(() => {
-    return (
-      filteredGames.find((g) => g.num === selectedGameNum) ??
-      filteredGames[0] ??
-      MIND_GAMES[0]
-    );
-  }, [filteredGames, selectedGameNum]);
-
   const visibleLandmarks = showAllLandmarks
     ? DELHI_LANDMARKS
     : DELHI_LANDMARKS.slice(0, 5);
@@ -184,31 +175,138 @@ export const ImmersionProgrammeModules: React.FC = () => {
           </div>
 
           <div className="mt-5 grid gap-3.5 sm:grid-cols-2 lg:grid-cols-4">
-            {FRAMEWORK_PILLARS.map((pillar, idx) => (
-              <motion.div
-                key={pillar.num}
-                initial={{ opacity: 0, y: 18 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, amount: 0.2 }}
-                whileHover={{ y: -4, scale: 1.015 }}
-                transition={{
-                  duration: 0.35,
-                  delay: idx * 0.06,
-                  ease: [0.22, 1, 0.36, 1],
-                }}
-                className="group rounded-2xl border border-[var(--border-subtle)] bg-[#FFF8F5]/85 p-4 transition-colors duration-200 hover:border-[#6D4AFF]/40 hover:bg-[#FAF6FF] hover:shadow-[0_10px_24px_rgba(109,74,255,0.08)]"
-              >
-                <span className="inline-block font-mono-tech text-[11px] font-bold text-[#9075E8] transition-transform duration-200 group-hover:scale-110">
-                  {pillar.num}
-                </span>
-                <h3 className="mt-1 font-display text-sm font-bold text-[#29253B]">
-                  {pillar.title}
-                </h3>
-                <p className="mt-1 text-xs leading-relaxed text-[#777386]">
-                  {pillar.detail}
-                </p>
-              </motion.div>
-            ))}
+            {FRAMEWORK_PILLARS.map((pillar, idx) => {
+              const isOpen = Boolean(openedPillars[pillar.num]);
+              return (
+                <motion.div
+                  key={pillar.num}
+                  initial={reducedMotion ? undefined : { opacity: 0, y: 18 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true, amount: 0.2 }}
+                  whileHover={isOpen && !reducedMotion ? { y: -4, scale: 1.015 } : undefined}
+                  transition={{
+                    duration: 0.35,
+                    delay: idx * 0.06,
+                    ease: [0.22, 1, 0.36, 1],
+                  }}
+                  style={{ perspective: 1200 }}
+                  className="group relative min-h-[168px] overflow-hidden rounded-2xl border border-[var(--border-subtle)] bg-[#FFF8F5]/85 p-4 transition-colors duration-200 hover:border-[#6D4AFF]/40 hover:bg-[#FAF6FF] hover:shadow-[0_10px_24px_rgba(109,74,255,0.08)]"
+                >
+                  {/* Revealed Framework Content */}
+                  <motion.div
+                    initial={false}
+                    animate={
+                      isOpen
+                        ? { opacity: 1, scale: 1 }
+                        : reducedMotion
+                          ? { opacity: 0 }
+                          : { opacity: 0.2, scale: 0.96 }
+                    }
+                    transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+                  >
+                    <span className="inline-block font-mono-tech text-[11px] font-bold text-[#9075E8] transition-transform duration-200 group-hover:scale-110">
+                      {pillar.num}
+                    </span>
+                    <h3 className="mt-1 font-display text-sm font-bold text-[#29253B]">
+                      {pillar.title}
+                    </h3>
+                    <p className="mt-1 text-xs leading-relaxed text-[#777386]">
+                      {pillar.detail}
+                    </p>
+                  </motion.div>
+
+                  {/* Bi-Parting Alabaster & Brass-Violet Sanctuary Double Doors */}
+                  <button
+                    type="button"
+                    onClick={() => openPillarDoor(pillar.num)}
+                    aria-label={`Open sanctuary doors for ${pillar.title}`}
+                    aria-hidden={isOpen}
+                    tabIndex={isOpen ? -1 : 0}
+                    style={{
+                      pointerEvents: isOpen ? 'none' : 'auto',
+                      transformStyle: 'preserve-3d',
+                    }}
+                    className="absolute inset-0 z-10 flex cursor-pointer items-stretch text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-[#6D4AFF]"
+                  >
+                    {/* Left Door Wing */}
+                    <motion.span
+                      aria-hidden="true"
+                      initial={false}
+                      animate={
+                        isOpen
+                          ? reducedMotion
+                            ? { opacity: 0 }
+                            : { rotateY: -108, opacity: 0 }
+                          : { rotateY: 0, opacity: 1 }
+                      }
+                      transition={{ duration: 0.72, ease: [0.22, 1, 0.36, 1] }}
+                      style={{
+                        transformOrigin: 'left center',
+                        transformStyle: 'preserve-3d',
+                        backfaceVisibility: 'hidden',
+                        background:
+                          'linear-gradient(155deg, #FBF8F1 0%, #EFE6D5 58%, #E3D4BC 100%)',
+                      }}
+                      className="relative h-full w-1/2 border-r border-[#C8A96A]/55 shadow-[inset_0_0_18px_rgba(109,74,255,0.06)]"
+                    >
+                      <span className="pointer-events-none absolute inset-2 rounded-l-lg border border-[#C8A96A]/40" />
+                      {/* Left Brass-Violet Pull Handle */}
+                      <span className="absolute top-1/2 right-1.5 h-7 w-1.5 -translate-y-1/2 rounded-full bg-gradient-to-b from-[#E5C17A] via-[#9075E8] to-[#8C6239] shadow-xs" />
+                    </motion.span>
+
+                    {/* Right Door Wing */}
+                    <motion.span
+                      aria-hidden="true"
+                      initial={false}
+                      animate={
+                        isOpen
+                          ? reducedMotion
+                            ? { opacity: 0 }
+                            : { rotateY: 108, opacity: 0 }
+                          : { rotateY: 0, opacity: 1 }
+                      }
+                      transition={{ duration: 0.72, ease: [0.22, 1, 0.36, 1] }}
+                      style={{
+                        transformOrigin: 'right center',
+                        transformStyle: 'preserve-3d',
+                        backfaceVisibility: 'hidden',
+                        background:
+                          'linear-gradient(205deg, #FBF8F1 0%, #EFE6D5 58%, #E3D4BC 100%)',
+                      }}
+                      className="relative h-full w-1/2 border-l border-[#C8A96A]/55 shadow-[inset_0_0_18px_rgba(109,74,255,0.06)]"
+                    >
+                      <span className="pointer-events-none absolute inset-2 rounded-r-lg border border-[#C8A96A]/40" />
+                      {/* Right Brass-Violet Pull Handle */}
+                      <span className="absolute top-1/2 left-1.5 h-7 w-1.5 -translate-y-1/2 rounded-full bg-gradient-to-b from-[#E5C17A] via-[#9075E8] to-[#8C6239] shadow-xs" />
+                    </motion.span>
+
+                    {/* Central Seal Medallion */}
+                    <motion.span
+                      aria-hidden="true"
+                      initial={false}
+                      animate={
+                        isOpen
+                          ? { opacity: 0, scale: 1.16 }
+                          : { opacity: 1, scale: 1 }
+                      }
+                      transition={{ duration: 0.38, ease: [0.22, 1, 0.36, 1] }}
+                      className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center px-4 text-center"
+                    >
+                      <span className="flex h-9 w-9 items-center justify-center rounded-full border border-[#C8A96A]/70 bg-[#FAF6EE]/95 font-mono-tech text-[11px] font-bold text-[#6D4AFF] shadow-sm transition-transform duration-200 group-hover:scale-110">
+                        {pillar.num}
+                      </span>
+                      <span className="mt-2 rounded-full border border-[#C8A96A]/45 bg-[#FAF6EE]/92 px-3 py-0.5 font-display text-xs font-bold text-[#29253B] shadow-2xs">
+                        {pillar.title}
+                      </span>
+                      <span className="mt-1.5 inline-flex items-center gap-1 font-mono-tech text-[9px] font-semibold uppercase tracking-[0.12em] text-[#6D4AFF]">
+                        <Sparkles className="h-2.5 w-2.5" />
+                        Tap to Open
+                      </span>
+                    </motion.span>
+                  </button>
+                </motion.div>
+              );
+            })}
           </div>
 
           <div className="mt-5 border-t border-[rgba(23,24,21,0.08)] pt-4">
@@ -393,101 +491,7 @@ export const ImmersionProgrammeModules: React.FC = () => {
           </div>
 
           {/* Interactive 10 Curated Mind Games */}
-          <div className="mt-7 border-t border-[rgba(23,24,21,0.08)] pt-6">
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <div>
-                <p className="font-mono-tech text-[10px] font-semibold uppercase tracking-[0.12em] text-[#9075E8]">
-                  Strategic & Technical Competitions
-                </p>
-                <h3 className="mt-0.5 font-display text-xl font-bold text-[#29253B]">
-                  Curated Mind Games & Applied Arenas
-                </h3>
-              </div>
-
-              <div className="inline-flex flex-wrap gap-1 rounded-2xl border border-[var(--border-subtle)] bg-[#FFF8F5] p-1">
-                {(['All', ...MIND_GAME_CATEGORIES] as const).map((cat) => {
-                  const active = gameCategory === cat;
-                  return (
-                    <button
-                      key={cat}
-                      type="button"
-                      onClick={() => {
-                        playSound('tabSwitch');
-                        setGameCategory(cat);
-                      }}
-                      className={`rounded-xl px-3 py-1.5 text-[11px] font-semibold transition-colors ${
-                        active
-                          ? 'bg-gradient-to-r from-[#6D4AFF] to-[#A855F7] text-white'
-                          : 'text-[#777386] hover:text-[#29253B]'
-                      }`}
-                    >
-                      {cat === 'All' ? `All (${MIND_GAMES.length})` : cat}
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-
-            <div className="mt-4 grid gap-4 lg:grid-cols-[1fr_1.15fr]">
-              <div className="space-y-1.5">
-                {filteredGames.map((game) => {
-                  const isSelected = activeGame.num === game.num;
-                  return (
-                    <button
-                      key={game.num}
-                      type="button"
-                      onClick={() => {
-                        playSound('tabSwitch');
-                        setSelectedGameNum(game.num);
-                      }}
-                      className={`flex w-full items-center justify-between gap-3 rounded-xl border px-3.5 py-2.5 text-left text-xs transition-all ${
-                        isSelected
-                          ? 'border-[#6D4AFF] bg-[#F5F0FF] font-semibold text-[#29253B] shadow-xs'
-                          : 'border-[var(--border-subtle)] bg-white/85 text-[#777386] hover:border-[#9075E8]/40 hover:text-[#29253B]'
-                      }`}
-                    >
-                      <span className="truncate">
-                        {game.num}. {game.title}
-                      </span>
-                      <span className="shrink-0 font-mono-tech text-[10px] opacity-75">
-                        {game.focus}
-                      </span>
-                    </button>
-                  );
-                })}
-              </div>
-
-              <motion.div
-                key={activeGame.num}
-                initial={{ opacity: 0, y: 6 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.2 }}
-                className="flex flex-col justify-between rounded-2xl border border-[rgba(23,24,21,0.10)] bg-[#FFF8F5]/90 p-5"
-              >
-                <div>
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <span className="rounded-full bg-[#E5D8FF] px-3 py-0.5 font-mono-tech text-[10px] font-semibold uppercase tracking-[0.08em] text-[#29253B]">
-                      {activeGame.focus}
-                    </span>
-                    <span className="rounded-full border border-[rgba(23,24,21,0.12)] bg-white px-2.5 py-0.5 text-[10px] font-medium text-[#777386]">
-                      {activeGame.audience}
-                    </span>
-                  </div>
-
-                  <h4 className="mt-3 font-display text-2xl font-bold text-[#171815]">
-                    {activeGame.title}
-                  </h4>
-                  <p className="mt-2 text-xs leading-relaxed text-[#55545D] sm:text-sm">
-                    {activeGame.description}
-                  </p>
-                </div>
-
-                <div className="mt-5 border-t border-[rgba(23,24,21,0.08)] pt-3 text-[11px] text-[#777386]">
-                  {activeGame.note}
-                </div>
-              </motion.div>
-            </div>
-          </div>
+          <MindGamesArenaSection />
         </section>
       </ScrollReveal>
 
