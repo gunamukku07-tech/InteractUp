@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 
 type CursorVariant =
@@ -39,24 +40,31 @@ export const CustomCursor: React.FC = () => {
   const prefersReducedMotion = useReducedMotion();
   const [enabled, setEnabled] = useState(false);
   const [variant, setVariant] = useState<CursorVariant>('default');
-  const [pressed, setPressed] = useState(false);
   const [visible, setVisible] = useState(false);
   const [bursts, setBursts] = useState<ClickBurst[]>([]);
 
   const coreRef = useRef<HTMLDivElement | null>(null);
+  const coreSvgRef = useRef<SVGSVGElement | null>(null);
   const ringRef = useRef<HTMLDivElement | null>(null);
   const spinRef = useRef<HTMLDivElement | null>(null);
   const badgeRef = useRef<HTMLDivElement | null>(null);
   const variantRef = useRef<CursorVariant>('default');
   const pressedRef = useRef(false);
 
-  useEffect(() => {
-    variantRef.current = variant;
-  }, [variant]);
+  const syncCoreScale = () => {
+    if (!coreSvgRef.current) return;
+    const s = pressedRef.current
+      ? 0.86
+      : variantRef.current === 'button'
+      ? 1.08
+      : 1;
+    coreSvgRef.current.style.transform = `translate(-2px, -2px) scale(${s})`;
+  };
 
   useEffect(() => {
-    pressedRef.current = pressed;
-  }, [pressed]);
+    variantRef.current = variant;
+    syncCoreScale();
+  }, [variant]);
 
   useEffect(() => {
     if (prefersReducedMotion || typeof window === 'undefined') {
@@ -118,8 +126,8 @@ export const CustomCursor: React.FC = () => {
       const dt = Math.min(0.05, Math.max(0.001, (now - lastTime) / 1000));
       lastTime = now;
 
-      // Frame-rate independent exponential smoothing
-      const posFactor = 1 - Math.exp(-22 * dt);
+      // Frame-rate independent exponential smoothing (snappy & fluid)
+      const posFactor = 1 - Math.exp(-30 * dt);
       ringX += (mouseX - ringX) * posFactor;
       ringY += (mouseY - ringY) * posFactor;
 
@@ -130,12 +138,12 @@ export const CustomCursor: React.FC = () => {
 
       const speed = Math.min(18, Math.hypot(vx, vy));
       const angleDeg = (Math.atan2(vy, vx) * 180) / Math.PI;
-      const stretchX = 1 + speed * 0.018;
-      const stretchY = Math.max(0.78, 1 - speed * 0.01);
+      const stretchX = 1 + speed * 0.015;
+      const stretchY = Math.max(0.82, 1 - speed * 0.009);
 
       const activeVar = variantRef.current;
-      const desiredScale = pressedRef.current ? 0.76 : TARGET_SCALE[activeVar];
-      const scaleFactor = 1 - Math.exp(-18 * dt);
+      const desiredScale = pressedRef.current ? 0.78 : TARGET_SCALE[activeVar];
+      const scaleFactor = 1 - Math.exp(-24 * dt);
       currentScale += (desiredScale - currentScale) * scaleFactor;
 
       const desiredSpinSpeed =
@@ -144,12 +152,8 @@ export const CustomCursor: React.FC = () => {
           : activeVar === 'nav'
           ? 45
           : 0;
-      spinSpeed += (desiredSpinSpeed - spinSpeed) * (1 - Math.exp(-10 * dt));
+      spinSpeed += (desiredSpinSpeed - spinSpeed) * (1 - Math.exp(-12 * dt));
       spinAngle = (spinAngle + spinSpeed * dt) % 360;
-
-      if (coreRef.current) {
-        coreRef.current.style.transform = `translate3d(${mouseX}px, ${mouseY}px, 0)`;
-      }
 
       if (ringRef.current) {
         ringRef.current.style.transform = `translate3d(${ringX}px, ${ringY}px, 0) translate(-50%, -50%) rotate(${angleDeg}deg) scale(${stretchX * currentScale}, ${stretchY * currentScale})`;
@@ -179,6 +183,10 @@ export const CustomCursor: React.FC = () => {
     const onMove = (e: PointerEvent) => {
       mouseX = e.clientX;
       mouseY = e.clientY;
+      // Zero-lag direct DOM update on pointermove
+      if (coreRef.current) {
+        coreRef.current.style.transform = `translate3d(${mouseX}px, ${mouseY}px, 0)`;
+      }
       if (!isVisible) {
         isVisible = true;
         ringX = mouseX;
@@ -209,17 +217,19 @@ export const CustomCursor: React.FC = () => {
     };
 
     const onDown = (e: PointerEvent) => {
-      setPressed(true);
+      pressedRef.current = true;
+      syncCoreScale();
       ensureLoop();
       const id = Date.now() + Math.random();
-      setBursts((prev) => [...prev.slice(-3), { id, x: e.clientX, y: e.clientY }]);
+      setBursts((prev) => [...prev.slice(-2), { id, x: e.clientX, y: e.clientY }]);
       window.setTimeout(() => {
         setBursts((prev) => prev.filter((b) => b.id !== id));
-      }, 420);
+      }, 380);
     };
 
     const onUp = () => {
-      setPressed(false);
+      pressedRef.current = false;
+      syncCoreScale();
       ensureLoop();
     };
 
@@ -268,10 +278,10 @@ export const CustomCursor: React.FC = () => {
       ? 'rgba(237, 233, 254, 0.22)'
       : 'rgba(255, 255, 255, 0.1)';
 
-  return (
+  return createPortal(
     <div
       aria-hidden="true"
-      className="pointer-events-none fixed inset-0 z-[9999] overflow-hidden"
+      className="pointer-events-none fixed inset-0 z-[99999] overflow-hidden"
     >
       {/* Click Ripple + 4 Radial Sparkle Particles */}
       <AnimatePresence>
@@ -331,7 +341,7 @@ export const CustomCursor: React.FC = () => {
             backgroundColor: ringBg,
             willChange: 'transform',
           }}
-          className="relative rounded-full border-[1.5px] transition-colors duration-200 shadow-[0_0_16px_rgba(109,74,255,0.14)]"
+          className="relative rounded-full border-[1.5px] shadow-[0_0_14px_rgba(109,74,255,0.12)]"
         >
           {(variant === 'button' || variant === '3d' || variant === 'card' || variant === 'nav') && (
             <>
@@ -355,16 +365,17 @@ export const CustomCursor: React.FC = () => {
           <div className="-translate-x-1/2 -translate-y-1/2 h-5 w-[2px] rounded-full bg-[#6D4AFF] shadow-[0_0_8px_rgba(109,74,255,0.5)]" />
         ) : (
           <svg
+            ref={coreSvgRef}
             width="22"
             height="22"
             viewBox="0 0 24 24"
             fill="none"
             style={{
               transform: `translate(-2px, -2px) scale(${
-                pressed ? 0.85 : variant === 'button' ? 1.1 : 1
+                variant === 'button' ? 1.08 : 1
               })`,
             }}
-            className="drop-shadow-[0_3px_8px_rgba(26,20,51,0.25)] transition-transform duration-150 ease-out"
+            className="drop-shadow-[0_2px_6px_rgba(26,20,51,0.22)]"
           >
             <defs>
               <linearGradient id="cursorGrad" x1="0%" y1="0%" x2="100%" y2="100%">
@@ -394,11 +405,12 @@ export const CustomCursor: React.FC = () => {
         className="fixed left-0 top-0 transition-opacity duration-150"
       >
         {badgeText && (
-          <span className="inline-flex items-center rounded-full border border-white/90 bg-white/90 px-2.5 py-0.5 text-[10px] font-bold tracking-wide text-[#1A1433] shadow-[0_6px_16px_rgba(109,74,255,0.14)] backdrop-blur-md">
+          <span className="inline-flex items-center rounded-full border border-white/90 bg-white/95 px-2.5 py-0.5 text-[10px] font-bold tracking-wide text-[#1A1433] shadow-[0_6px_16px_rgba(109,74,255,0.14)]">
             {badgeText}
           </span>
         )}
       </div>
-    </div>
+    </div>,
+    document.body
   );
 };

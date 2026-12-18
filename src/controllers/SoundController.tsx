@@ -48,6 +48,11 @@ export type SoundEffectType =
   | 'achievement'
   | 'successChime'
   | 'loadComplete'
+  | 'scrollOpen'
+  | 'scrollClose'
+  | 'magicUp'
+  | 'magicDown'
+  | 'vortexPortal'
   // Compatibility aliases
   | 'toggle'
   | 'success'
@@ -90,7 +95,7 @@ export const DESTINATION_SOUND_MAP: Record<string, SoundEffectType> = {
   'impact-brand': 'navImpactBrand',
 };
 
-const DEFAULT_COOLDOWN = 100;
+const DEFAULT_COOLDOWN = 55;
 const SOUND_COOLDOWNS: Partial<Record<SoundEffectType, number>> = {
   hoverImportant: 220,
   sidebarOpen: 190,
@@ -99,6 +104,11 @@ const SOUND_COOLDOWNS: Partial<Record<SoundEffectType, number>> = {
   actionSuccess: 220,
   achievement: 350,
   loadComplete: 450,
+  scrollOpen: 350,
+  scrollClose: 250,
+  magicUp: 45,
+  magicDown: 45,
+  vortexPortal: 600,
 };
 
 function createReverbImpulse(ctx: AudioContext, duration = 0.55, decay = 3.2): AudioBuffer {
@@ -119,9 +129,9 @@ export const SoundProvider: React.FC<{ children: React.ReactNode }> = ({
 }) => {
   const [soundEnabled, setSoundEnabledState] = useState<boolean>(() => {
     try {
-      return localStorage.getItem(SOUND_STORAGE_KEY) === 'true';
+      return localStorage.getItem(SOUND_STORAGE_KEY) !== 'false';
     } catch {
-      return false;
+      return true;
     }
   });
 
@@ -187,10 +197,10 @@ export const SoundProvider: React.FC<{ children: React.ReactNode }> = ({
       compressor.release.value = 0.14;
 
       const dryBus = ctx.createGain();
-      dryBus.gain.value = 0.85;
+      dryBus.gain.value = 1.0;
 
       const wetBus = ctx.createGain();
-      wetBus.gain.value = 0.28;
+      wetBus.gain.value = 0.32;
 
       const convolver = ctx.createConvolver();
       convolver.buffer = createReverbImpulse(ctx, 0.52, 3.0);
@@ -254,9 +264,9 @@ export const SoundProvider: React.FC<{ children: React.ReactNode }> = ({
         modGain.gain.setValueAtTime(freq * 0.42, t);
         modGain.gain.exponentialRampToValueAtTime(0.5, t + Math.min(0.08, duration * 0.45));
 
-        const peak = Math.min(0.32, gainAmt * scale);
+        const peak = Math.min(0.55, gainAmt * scale);
         env.gain.setValueAtTime(0.0001, t);
-        env.gain.linearRampToValueAtTime(peak, t + 0.006);
+        env.gain.linearRampToValueAtTime(peak, t + 0.007);
         env.gain.exponentialRampToValueAtTime(0.0001, t + duration);
 
         wetSend.gain.setValueAtTime(reverbSend, t);
@@ -290,9 +300,9 @@ export const SoundProvider: React.FC<{ children: React.ReactNode }> = ({
         osc.frequency.setValueAtTime(freqStart, t);
         osc.frequency.exponentialRampToValueAtTime(Math.max(45, freqEnd), t + duration);
 
-        const peak = Math.min(0.34, gainAmt * scale);
+        const peak = Math.min(0.58, gainAmt * scale);
         env.gain.setValueAtTime(0.0001, t);
-        env.gain.linearRampToValueAtTime(peak, t + 0.004);
+        env.gain.linearRampToValueAtTime(peak, t + 0.005);
         env.gain.exponentialRampToValueAtTime(0.0001, t + duration);
 
         osc.connect(env);
@@ -332,7 +342,7 @@ export const SoundProvider: React.FC<{ children: React.ReactNode }> = ({
         filter.frequency.exponentialRampToValueAtTime(Math.max(120, freqEnd), t + duration);
 
         const env = ctx.createGain();
-        const peak = Math.min(0.3, gainAmt * scale);
+        const peak = Math.min(0.48, gainAmt * scale);
         env.gain.setValueAtTime(0.0001, t);
         env.gain.linearRampToValueAtTime(peak, t + duration * 0.35);
         env.gain.exponentialRampToValueAtTime(0.0001, t + duration);
@@ -349,8 +359,8 @@ export const SoundProvider: React.FC<{ children: React.ReactNode }> = ({
       switch (type) {
         // --- A. Navigation ---
         case 'navClick':
-          playTactilePop(620, 260, 0.055, 0.22);
-          playGlassPluck(784, 0.12, 0.1, 0.005, 2.0, 0.35);
+          playTactilePop(580, 230, 0.06, 0.3);
+          playGlassPluck(784, 0.14, 0.15, 0.006, 1.8, 0.4);
           pulseVisualizer(180);
           break;
 
@@ -362,15 +372,15 @@ export const SoundProvider: React.FC<{ children: React.ReactNode }> = ({
 
         case 'sidebarOpen':
         case 'sidebarToggle':
-          playVelvetWhoosh(260, 1400, 0.16, 0.2);
-          playGlassPluck(523.25, 0.15, 0.11, 0.02, 2.0, 0.45);
-          pulseVisualizer(220);
+          playVelvetWhoosh(220, 740, 0.22, 0.38);
+          playGlassPluck(440.0, 0.24, 0.34, 0.025, 1.15, 0.65);
+          pulseVisualizer(240);
           break;
 
         case 'sidebarClose':
-          playVelvetWhoosh(1350, 240, 0.15, 0.18);
-          playGlassPluck(392.0, 0.14, 0.1, 0.01, 2.0, 0.4);
-          pulseVisualizer(210);
+          playVelvetWhoosh(700, 200, 0.21, 0.36);
+          playGlassPluck(329.63, 0.22, 0.32, 0.02, 1.15, 0.62);
+          pulseVisualizer(230);
           break;
 
         // --- B. Individual Icon Sounds (11 Distinct Signatures) ---
@@ -463,19 +473,19 @@ export const SoundProvider: React.FC<{ children: React.ReactNode }> = ({
 
         // --- C. Buttons ---
         case 'buttonClick':
-          playTactilePop(520, 180, 0.048, 0.22);
-          playGlassPluck(660, 0.09, 0.08, 0, 1.5, 0.25);
+          playTactilePop(500, 175, 0.055, 0.32);
+          playGlassPluck(660, 0.11, 0.13, 0.004, 1.5, 0.32);
           pulseVisualizer(140);
           break;
 
         case 'hoverImportant':
-          playGlassPluck(740, 0.09, 0.06, 0, 1.5, 0.35);
+          playGlassPluck(740, 0.1, 0.08, 0, 1.5, 0.38);
           break;
 
         case 'importantAction':
-          playTactilePop(420, 160, 0.05, 0.22);
-          playGlassPluck(523.25, 0.16, 0.15, 0.01, 2.0, 0.55);
-          playGlassPluck(783.99, 0.22, 0.14, 0.055, 2.0, 0.65);
+          playTactilePop(420, 160, 0.058, 0.32);
+          playGlassPluck(523.25, 0.18, 0.2, 0.01, 1.8, 0.6);
+          playGlassPluck(783.99, 0.24, 0.18, 0.055, 1.8, 0.68);
           pulseVisualizer(240);
           break;
 
@@ -504,28 +514,28 @@ export const SoundProvider: React.FC<{ children: React.ReactNode }> = ({
         // --- D. UI Interactions ---
         case 'toggle':
         case 'toggleOn':
-          playTactilePop(420, 680, 0.055, 0.22);
-          playGlassPluck(659.25, 0.12, 0.12, 0.015, 2.0, 0.45);
+          playTactilePop(420, 680, 0.06, 0.3);
+          playGlassPluck(659.25, 0.13, 0.16, 0.015, 1.8, 0.48);
           pulseVisualizer(180);
           break;
 
         case 'toggleOff':
-          playTactilePop(620, 300, 0.055, 0.2);
-          playGlassPluck(440.0, 0.11, 0.1, 0.015, 1.5, 0.35);
+          playTactilePop(600, 280, 0.06, 0.28);
+          playGlassPluck(440.0, 0.12, 0.14, 0.015, 1.5, 0.38);
           pulseVisualizer(170);
           break;
 
         case 'dropdown':
         case 'dropdownOpen':
         case 'tabSwitch':
-          playTactilePop(540, 260, 0.042, 0.18);
-          playGlassPluck(698.46, 0.1, 0.11, 0.008, 2.0, 0.35);
+          playTactilePop(520, 240, 0.048, 0.26);
+          playGlassPluck(698.46, 0.12, 0.15, 0.008, 1.8, 0.4);
           pulseVisualizer(150);
           break;
 
         case 'dropdownClose':
-          playTactilePop(460, 220, 0.04, 0.16);
-          playGlassPluck(523.25, 0.09, 0.09, 0.008, 1.5, 0.3);
+          playTactilePop(450, 210, 0.045, 0.24);
+          playGlassPluck(523.25, 0.1, 0.13, 0.008, 1.5, 0.35);
           pulseVisualizer(140);
           break;
 
@@ -564,6 +574,62 @@ export const SoundProvider: React.FC<{ children: React.ReactNode }> = ({
           playGlassPluck(880.0, 0.32, 0.13, 0.14, 2.5, 0.8);
           pulseVisualizer(360);
           break;
+
+        case 'scrollOpen': {
+          // Tactile wooden-roller turns + silky parchment glide + warm acoustic fifth resolve (louder)
+          const rollerTaps = [220.0, 261.63, 293.66, 349.23, 392.0];
+          rollerTaps.forEach((freq, idx) => {
+            playTactilePop(freq * 1.15, freq * 0.85, 0.04, 0.34, 0.04 + idx * 0.068);
+          });
+          playVelvetWhoosh(420, 1350, 0.58, 0.42, 0.03);
+          playGlassPluck(293.66, 0.55, 0.38, 0.36, 1.25, 0.65);
+          playGlassPluck(440.0, 0.6, 0.32, 0.4, 1.25, 0.7);
+          pulseVisualizer(720);
+          break;
+        }
+
+        case 'scrollClose': {
+          // Descending wooden-roller turns + downward silk glide as it merges into the icon (louder)
+          const closeTaps = [392.0, 329.63, 261.63];
+          closeTaps.forEach((freq, idx) => {
+            playTactilePop(freq * 1.1, freq * 0.82, 0.04, 0.32, 0.03 + idx * 0.075);
+          });
+          playVelvetWhoosh(1050, 340, 0.44, 0.36, 0.02);
+          playGlassPluck(293.66, 0.42, 0.28, 0.16, 1.2, 0.6);
+          pulseVisualizer(520);
+          break;
+        }
+
+        case 'magicUp':
+          playGlassPluck(880.0, 0.16, 0.26, 0, 2.6, 0.68);
+          playGlassPluck(1318.51, 0.22, 0.22, 0.032, 3.0, 0.8);
+          pulseVisualizer(180);
+          break;
+
+        case 'magicDown':
+          playGlassPluck(783.99, 0.15, 0.24, 0, 2.2, 0.62);
+          playGlassPluck(587.33, 0.2, 0.2, 0.032, 2.0, 0.72);
+          pulseVisualizer(170);
+          break;
+
+        case 'vortexPortal': {
+          // Rising swirling tornado/toofan wind + ascending portal chord climax
+          playVelvetWhoosh(180, 1900, 0.88, 0.48, 0);
+          playVelvetWhoosh(320, 2400, 0.75, 0.32, 0.12);
+          const portalNotes = [261.63, 329.63, 392.0, 523.25, 783.99];
+          portalNotes.forEach((freq, idx) => {
+            playGlassPluck(
+              freq,
+              0.45,
+              0.24 + idx * 0.02,
+              0.08 + idx * 0.11,
+              1.6,
+              0.78
+            );
+          });
+          pulseVisualizer(900);
+          break;
+        }
       }
     },
     [pulseVisualizer]
@@ -581,6 +647,12 @@ export const SoundProvider: React.FC<{ children: React.ReactNode }> = ({
       if (!bus) return;
 
       lastPlayedRef.current[type] = nowMs;
+      if (bus.ctx.state === 'suspended') {
+        void bus.ctx.resume().then(() => {
+          synthesize(bus, type, volume);
+        }).catch(() => {});
+        return;
+      }
       synthesize(bus, type, volume);
     },
     [soundEnabled, volume, getBus, synthesize]

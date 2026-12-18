@@ -15,6 +15,7 @@ import {
   type ExternalApplicationConfig,
 } from '../config/externalLinks';
 import { useSound } from '../controllers/SoundController';
+import { useVortexRedirect } from '../controllers/VortexRedirectController';
 import { ScrollReveal } from './motion/ScrollReveal';
 
 interface QuizOption {
@@ -239,6 +240,7 @@ const PEER_BUILDERS = [
 
 export const CircleMatchQuiz: React.FC = () => {
   const { playSound } = useSound();
+  const { redirectWithVortex } = useVortexRedirect();
   const navigate = useNavigate();
   const [stepIdx, setStepIdx] = useState(0);
   const [direction, setDirection] = useState<1 | -1>(1);
@@ -295,8 +297,7 @@ export const CircleMatchQuiz: React.FC = () => {
   const handleQuickRegister = (item: InitiativeMatch) => {
     const url = item.externalKey ? EXTERNAL_APPLICATION_LINKS[item.externalKey] : null;
     if (url) {
-      playSound('importantAction');
-      window.open(url, '_blank', 'noopener,noreferrer');
+      redirectWithVortex(url, 'form', `Opening ${item.title}...`);
       return;
     }
     playSound('actionSuccess');

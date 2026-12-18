@@ -6,6 +6,7 @@ import {
   type ExternalApplicationConfig,
 } from '../config/externalLinks';
 import { useSound } from '../controllers/SoundController';
+import { useVortexRedirect } from '../controllers/VortexRedirectController';
 import { ScrollReveal } from './motion/ScrollReveal';
 
 export interface PortalOpportunity {
@@ -27,8 +28,9 @@ const ALL_OPPORTUNITIES: Record<string, PortalOpportunity> = {
     description:
       'Receive weekly chapter drops, live session invites, and national announcements.',
     accent: 'sage',
+    externalKey: 'whatsappGroupUrl',
     fallbackRoute: '/announcements',
-    ctaLabel: 'Open Updates',
+    ctaLabel: 'Join WhatsApp',
   },
   connectCircle: {
     id: 'connectCircle',
@@ -225,6 +227,7 @@ export const CentralizedApplicationPortal: React.FC<
 > = ({ sectionId }) => {
   const navigate = useNavigate();
   const { playSound } = useSound();
+  const { redirectWithVortex } = useVortexRedirect();
 
   const keys = SECTION_OPPORTUNITIES[sectionId] ?? SECTION_OPPORTUNITIES['home-lounge'];
   const items = keys.map((k) => ALL_OPPORTUNITIES[k]).filter(Boolean);
@@ -235,8 +238,13 @@ export const CentralizedApplicationPortal: React.FC<
       : null;
 
     if (externalUrl) {
-      playSound('importantAction');
-      window.open(externalUrl, '_blank', 'noopener,noreferrer');
+      redirectWithVortex(
+        externalUrl,
+        item.id === 'whatsapp' ? 'whatsapp' : 'form',
+        item.id === 'whatsapp'
+          ? 'Entering InteractUp WhatsApp...'
+          : `Opening ${item.title}...`
+      );
       return;
     }
 

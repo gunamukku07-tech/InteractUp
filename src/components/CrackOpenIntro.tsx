@@ -194,7 +194,7 @@ const ThreeEmblemCenterpiece: React.FC<{
         antialias: true,
         powerPreference: 'high-performance',
       });
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
       renderer.setSize(size, size);
       renderer.toneMapping = THREE.ACESFilmicToneMapping;
       renderer.toneMappingExposure = 1.15;
@@ -221,13 +221,15 @@ const ThreeEmblemCenterpiece: React.FC<{
       const rootGroup = new THREE.Group();
       scene.add(rootGroup);
 
-      // Materials
+      // Materials (transparent: true from creation so fading never triggers shader recompilation)
       const brushedBronzeMat = new THREE.MeshPhysicalMaterial({
         color: new THREE.Color('#D9A77E'),
         metalness: 0.82,
         roughness: 0.22,
         clearcoat: 0.85,
         clearcoatRoughness: 0.12,
+        transparent: true,
+        opacity: 1,
       });
 
       const darkAmberGlassMat = new THREE.MeshPhysicalMaterial({
@@ -238,6 +240,8 @@ const ThreeEmblemCenterpiece: React.FC<{
         clearcoatRoughness: 0.06,
         iridescence: 0.25,
         iridescenceIOR: 1.32,
+        transparent: true,
+        opacity: 1,
       });
 
       const pearlGoldMat = new THREE.MeshPhysicalMaterial({
@@ -246,6 +250,8 @@ const ThreeEmblemCenterpiece: React.FC<{
         roughness: 0.18,
         emissive: new THREE.Color('#E8C29B'),
         emissiveIntensity: 0.22,
+        transparent: true,
+        opacity: 1,
       });
 
       // Left & Right halves of the 3D Emblem (split cleanly when cracking/parting!)
@@ -334,6 +340,8 @@ const ThreeEmblemCenterpiece: React.FC<{
       window.addEventListener('pointermove', onPointerMove, { passive: true });
 
       const start = performance.now();
+      let prevTime = start;
+      let crackStart: number | null = null;
       let partStart: number | null = null;
 
       const loop = () => {
@@ -342,15 +350,18 @@ const ThreeEmblemCenterpiece: React.FC<{
         if (document.hidden) return;
 
         const now = performance.now();
+        const dt = Math.min(0.05, Math.max(0.001, (now - prevTime) / 1000));
+        prevTime = now;
         const t = (now - start) / 1000;
         const curPhase = phaseRef.current;
 
-        // Gentle 3D entrance & mouse tilt
-        const introScale = Math.min(1, t / 0.65);
-        const easedScale = 0.8 + 0.2 * (1 - Math.pow(1 - introScale, 3));
+        // Gentle 3D entrance & frame-rate independent mouse tilt
+        const introScale = Math.min(1, t / 0.55);
+        const easedScale = 0.84 + 0.16 * (1 - Math.pow(1 - introScale, 3));
+        const tiltFactor = 1 - Math.exp(-6.5 * dt);
 
-        rootGroup.rotation.y += (pointer.x * 0.28 + Math.sin(t * 1.1) * 0.14 - rootGroup.rotation.y) * 0.08;
-        rootGroup.rotation.x += (-pointer.y * 0.2 + Math.cos(t * 0.9) * 0.08 - rootGroup.rotation.x) * 0.08;
+        rootGroup.rotation.y += (pointer.x * 0.28 + Math.sin(t * 1.1) * 0.14 - rootGroup.rotation.y) * tiltFactor;
+        rootGroup.rotation.x += (-pointer.y * 0.2 + Math.cos(t * 0.9) * 0.08 - rootGroup.rotation.x) * tiltFactor;
         rootGroup.position.y = Math.sin(t * 1.6) * 0.05;
 
         ring1.rotation.z = t * 0.55;
@@ -359,25 +370,26 @@ const ThreeEmblemCenterpiece: React.FC<{
         ring2.rotation.x = Math.cos(t * 0.6) * 0.45;
 
         if (curPhase === 'cracking') {
-          leftHalf.position.x = -0.025;
-          rightHalf.position.x = 0.025;
-          rootGroup.scale.setScalar(easedScale * 1.04);
+          if (crackStart === null) crackStart = now;
+          const cp = Math.min(1, (now - crackStart) / 340);
+          const ecp = 1 - Math.pow(1 - cp, 3);
+          leftHalf.position.x = -0.03 * ecp;
+          rightHalf.position.x = 0.03 * ecp;
+          rootGroup.scale.setScalar(easedScale * (1 + 0.04 * ecp));
         } else if (curPhase === 'parting') {
           if (partStart === null) partStart = now;
           const p = Math.min(1, (now - partStart) / 900);
-          const ep = 1 - Math.pow(1 - p, 3);
-          leftHalf.position.x = -0.025 - ep * 2.8;
+          const ep = 1 - Math.pow(1 - p, 4);
+          leftHalf.position.x = -0.03 - ep * 2.8;
           leftHalf.rotation.y = -ep * 0.6;
-          rightHalf.position.x = 0.025 + ep * 2.8;
+          rightHalf.position.x = 0.03 + ep * 2.8;
           rightHalf.rotation.y = ep * 0.6;
           ring1.scale.setScalar(1 + ep * 0.45);
           ring2.scale.setScalar(1 + ep * 0.55);
-          brushedBronzeMat.opacity = 1 - ep;
-          brushedBronzeMat.transparent = true;
-          darkAmberGlassMat.opacity = 1 - ep;
-          darkAmberGlassMat.transparent = true;
-          pearlGoldMat.opacity = 1 - ep;
-          pearlGoldMat.transparent = true;
+          const fade = Math.max(0, 1 - ep);
+          brushedBronzeMat.opacity = fade;
+          darkAmberGlassMat.opacity = fade;
+          pearlGoldMat.opacity = fade;
         } else {
           rootGroup.scale.setScalar(easedScale);
         }
@@ -475,11 +487,11 @@ export const CrackOpenIntro: React.FC<CrackOpenIntroProps> = ({ onReady }) => {
 
   useEffect(() => {
     if (phase === 'cracking') {
-      const tPart = window.setTimeout(() => setPhase('parting'), 480);
+      const tPart = window.setTimeout(() => setPhase('parting'), 340);
       return () => window.clearTimeout(tPart);
     }
     if (phase === 'parting') {
-      const tDone = window.setTimeout(completeIntro, 1480);
+      const tDone = window.setTimeout(completeIntro, 1180);
       return () => window.clearTimeout(tDone);
     }
   }, [phase, completeIntro]);
@@ -504,15 +516,17 @@ export const CrackOpenIntro: React.FC<CrackOpenIntroProps> = ({ onReady }) => {
       {/* LEFT HALF PANEL */}
       <motion.div
         initial={{ x: '0vw' }}
-        animate={{ x: isParting ? '-55vw' : '0vw' }}
+        animate={{ x: isParting ? '-54vw' : '0vw' }}
         transition={{
-          duration: 1.45,
-          ease: [0.22, 1, 0.36, 1],
+          duration: 1.15,
+          ease: [0.16, 1, 0.3, 1],
         }}
         className="absolute inset-0 will-change-transform"
         style={{
           ...panelBg,
           clipPath: LEFT_CLIP,
+          backfaceVisibility: 'hidden',
+          transform: 'translateZ(0)',
         }}
       >
         <svg
@@ -525,22 +539,22 @@ export const CrackOpenIntro: React.FC<CrackOpenIntroProps> = ({ onReady }) => {
             d={SEAM_SVG_PATH}
             fill="none"
             stroke="rgba(23, 12, 6, 0.45)"
-            strokeWidth={isCracking || isParting ? '1.8' : '0'}
+            strokeWidth="1.6"
             strokeLinejoin="round"
             style={{
               opacity: isCracking || isParting ? 1 : 0,
-              transition: 'opacity 0.25s ease',
+              transition: 'opacity 0.22s ease',
             }}
           />
           <path
             d={SEAM_SVG_PATH}
             fill="none"
             stroke="#FAF8F4"
-            strokeWidth={isCracking || isParting ? '1.05' : '0'}
+            strokeWidth="0.95"
             strokeLinejoin="round"
             style={{
               opacity: isCracking || isParting ? 0.96 : 0,
-              transition: 'opacity 0.25s ease',
+              transition: 'opacity 0.22s ease',
             }}
           />
         </svg>
@@ -549,15 +563,17 @@ export const CrackOpenIntro: React.FC<CrackOpenIntroProps> = ({ onReady }) => {
       {/* RIGHT HALF PANEL */}
       <motion.div
         initial={{ x: '0vw' }}
-        animate={{ x: isParting ? '55vw' : '0vw' }}
+        animate={{ x: isParting ? '54vw' : '0vw' }}
         transition={{
-          duration: 1.45,
-          ease: [0.22, 1, 0.36, 1],
+          duration: 1.15,
+          ease: [0.16, 1, 0.3, 1],
         }}
         className="absolute inset-0 will-change-transform"
         style={{
           ...panelBg,
           clipPath: RIGHT_CLIP,
+          backfaceVisibility: 'hidden',
+          transform: 'translateZ(0)',
         }}
       >
         <svg
@@ -570,22 +586,22 @@ export const CrackOpenIntro: React.FC<CrackOpenIntroProps> = ({ onReady }) => {
             d={SEAM_SVG_PATH}
             fill="none"
             stroke="rgba(23, 12, 6, 0.45)"
-            strokeWidth={isCracking || isParting ? '1.8' : '0'}
+            strokeWidth="1.6"
             strokeLinejoin="round"
             style={{
               opacity: isCracking || isParting ? 1 : 0,
-              transition: 'opacity 0.25s ease',
+              transition: 'opacity 0.22s ease',
             }}
           />
           <path
             d={SEAM_SVG_PATH}
             fill="none"
             stroke="#FAF8F4"
-            strokeWidth={isCracking || isParting ? '1.05' : '0'}
+            strokeWidth="0.95"
             strokeLinejoin="round"
             style={{
               opacity: isCracking || isParting ? 0.96 : 0,
-              transition: 'opacity 0.25s ease',
+              transition: 'opacity 0.22s ease',
             }}
           />
         </svg>
@@ -606,7 +622,7 @@ export const CrackOpenIntro: React.FC<CrackOpenIntroProps> = ({ onReady }) => {
             strokeWidth="0.45"
             initial={{ pathLength: 0, opacity: 0.9 }}
             animate={{ pathLength: 1, opacity: 1 }}
-            transition={{ duration: 0.42, ease: [0.22, 1, 0.36, 1] }}
+            transition={{ duration: 0.32, ease: [0.16, 1, 0.3, 1] }}
           />
         </svg>
       )}

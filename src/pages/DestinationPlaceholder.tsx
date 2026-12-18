@@ -84,6 +84,7 @@ const NationalCommitteeDirectory = lazy(() =>
 import { ChecklistAchievementOverlay } from '../components/ChecklistAchievementOverlay';
 import { SendButtonRocketLaunch } from '../components/SendButtonRocketLaunch';
 import { useBookReader } from '../components/book/BookReaderProvider';
+import { useVortexRedirect } from '../controllers/VortexRedirectController';
 import {
   CardEditorialIllustration,
   CardEyesMotif,
@@ -147,6 +148,7 @@ export const DestinationPlaceholder: React.FC<DestinationPlaceholderProps> = ({
   const { playSound } = useSound();
   const { playIconSound } = useIconSoundManager();
   const { openBook } = useBookReader();
+  const { redirectWithVortex } = useVortexRedirect();
   const content =
     DESTINATION_CONTENT[destination.id] ?? DESTINATION_CONTENT['immersion'];
   const [actionState, setActionState] = useState<'idle' | 'loading' | 'done'>('idle');
@@ -181,14 +183,20 @@ export const DestinationPlaceholder: React.FC<DestinationPlaceholderProps> = ({
 
   const handlePrimaryAction = () => {
     if (configuredFormUrl) {
-      playSound('importantAction');
-      window.open(configuredFormUrl, '_blank', 'noopener,noreferrer');
+      redirectWithVortex(
+        configuredFormUrl,
+        'form',
+        `Opening ${content.primaryAction}...`
+      );
       return;
     }
     const actionLower = content.primaryAction.toLowerCase();
     if (actionLower.includes('join')) {
-      playSound('importantAction');
-      window.open(WHATSAPP_GROUP_URL, '_blank', 'noopener,noreferrer');
+      redirectWithVortex(
+        WHATSAPP_GROUP_URL,
+        'whatsapp',
+        'Entering InteractUp WhatsApp...'
+      );
       return;
     }
     if (
@@ -196,8 +204,11 @@ export const DestinationPlaceholder: React.FC<DestinationPlaceholderProps> = ({
       actionLower.includes('enroll') ||
       actionLower.includes('submit')
     ) {
-      playSound('importantAction');
-      window.open(GOOGLE_FORM_URL, '_blank', 'noopener,noreferrer');
+      redirectWithVortex(
+        GOOGLE_FORM_URL,
+        'form',
+        `Opening ${content.primaryAction}...`
+      );
       return;
     }
     if (destination.id === 'streak-arena') {
@@ -300,7 +311,7 @@ export const DestinationPlaceholder: React.FC<DestinationPlaceholderProps> = ({
         className="flex flex-wrap items-center justify-between gap-3"
       >
         <div className="flex flex-wrap items-center gap-2.5">
-          <div className="inline-flex items-center gap-2 rounded-full border border-white/90 bg-white/70 px-3.5 py-1.5 shadow-[0_8px_24px_rgba(109,74,255,0.08)] backdrop-blur-md">
+          <div className="inline-flex items-center gap-2 rounded-full border border-white/90 bg-white/92 px-3.5 py-1.5 shadow-[0_8px_24px_rgba(109,74,255,0.08)]">
             <motion.span
               animate={{ scale: [1, 1.25, 1] }}
               transition={{ duration: 2.4, repeat: Infinity }}
@@ -317,7 +328,7 @@ export const DestinationPlaceholder: React.FC<DestinationPlaceholderProps> = ({
               whileTap={{ scale: 0.97 }}
               onClick={toggleRegionMenu}
               aria-expanded={regionOpen}
-              className="inline-flex items-center gap-1.5 rounded-full border border-white/80 bg-white/85 px-3 py-1.5 text-xs font-medium text-[#29253B] shadow-xs backdrop-blur-md transition-colors hover:border-[#9075E8]/40"
+              className="inline-flex items-center gap-1.5 rounded-full border border-white/80 bg-white/92 px-3 py-1.5 text-xs font-medium text-[#29253B] shadow-xs transition-colors hover:border-[#9075E8]/40"
             >
               <MapPin className="h-3.5 w-3.5 text-[#F6A9A6]" />
               <span>{selectedRegion}</span>
@@ -365,7 +376,7 @@ export const DestinationPlaceholder: React.FC<DestinationPlaceholderProps> = ({
       {destination.id === 'immersion' && (
         <nav
           aria-label="Immersion Labs sections"
-          className="sticky top-2 z-20 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-white/75 bg-white/45 px-4 py-2.5 shadow-[0_10px_34px_rgba(23,24,21,0.08),inset_0_1px_0_rgba(255,255,255,0.9)] backdrop-blur-2xl backdrop-saturate-150 md:top-16 sm:px-5"
+          className="sticky top-2 z-20 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-white/85 bg-[#FAF8F4]/96 px-4 py-2.5 shadow-[0_10px_34px_rgba(23,24,21,0.08),inset_0_1px_0_rgba(255,255,255,0.9)] md:top-16 sm:px-5"
         >
           <div className="flex items-center gap-2.5">
             <span className="flex h-7 w-7 items-center justify-center rounded-lg border border-white/90 bg-white/85 shadow-2xs">
@@ -452,7 +463,7 @@ export const DestinationPlaceholder: React.FC<DestinationPlaceholderProps> = ({
               <motion.div
                 whileHover={{ scale: 1.08 }}
                 transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
-                className="inline-flex h-12 w-12 items-center justify-center rounded-2xl border border-[rgba(23,24,21,0.12)] bg-white/85 text-[#171815] backdrop-blur-md"
+                className="inline-flex h-12 w-12 items-center justify-center rounded-2xl border border-[rgba(23,24,21,0.12)] bg-white/92 text-[#171815]"
               >
                 <AnimatedNavigationIcon id={destination.id} active size={24} />
               </motion.div>
@@ -492,7 +503,7 @@ export const DestinationPlaceholder: React.FC<DestinationPlaceholderProps> = ({
                 <Link
                   to={nextDest.path}
                   onClick={() => playIconSound(nextDest.id)}
-                  className="group inline-flex items-center gap-2 rounded-xl border border-[rgba(23,24,21,0.14)] bg-white/80 px-4 py-2.5 text-xs font-semibold text-[#171815] backdrop-blur-md transition-all duration-300 hover:border-[#171815] hover:bg-[#171815] hover:text-[#FAF8F4]"
+                  className="group inline-flex items-center gap-2 rounded-xl border border-[rgba(23,24,21,0.14)] bg-white/92 px-4 py-2.5 text-xs font-semibold text-[#171815] transition-all duration-300 hover:border-[#171815] hover:bg-[#171815] hover:text-[#FAF8F4]"
                 >
                   <span>Explore {nextDest.label}</span>
                   <AnimatedActionIcon kind="arrow" size={14} />
@@ -503,7 +514,7 @@ export const DestinationPlaceholder: React.FC<DestinationPlaceholderProps> = ({
                 {content.stats.map((stat) => (
                   <div
                     key={stat.label}
-                    className="rounded-2xl border border-[rgba(23,24,21,0.10)] bg-white/75 px-3.5 py-2.5 backdrop-blur-md"
+                    className="rounded-2xl border border-[rgba(23,24,21,0.10)] bg-white/92 px-3.5 py-2.5"
                   >
                     <p className="font-display text-lg font-medium text-[#171815] sm:text-xl">
                       <AnimatedCounter value={stat.value} />
@@ -517,7 +528,7 @@ export const DestinationPlaceholder: React.FC<DestinationPlaceholderProps> = ({
             </div>
 
             <div className="relative flex flex-col items-center gap-2.5">
-              <div className="w-full rounded-2xl border border-[rgba(23,24,21,0.10)] bg-[#FAF8F4]/70 p-2 backdrop-blur-sm">
+              <div className="w-full rounded-2xl border border-[rgba(23,24,21,0.10)] bg-[#FAF8F4]/92 p-2">
                 {destination.id === 'immersion' ? (
                   <Suspense
                     fallback={
@@ -567,7 +578,7 @@ export const DestinationPlaceholder: React.FC<DestinationPlaceholderProps> = ({
         variants={itemVariants}
         className="flex flex-wrap items-center justify-between gap-3"
       >
-        <div className="inline-flex rounded-2xl border border-white/85 bg-white/85 p-1 shadow-xs backdrop-blur-md">
+        <div className="inline-flex rounded-2xl border border-white/85 bg-white/92 p-1 shadow-xs">
           {content.filterTabs.map((tab, idx) => {
             const tabIndex = idx as 0 | 1 | 2;
             const active = activeTabIdx === tabIndex;
@@ -626,7 +637,8 @@ export const DestinationPlaceholder: React.FC<DestinationPlaceholderProps> = ({
             const cardBg = CARD_PASTEL_BG[card.accent];
             const isLeadCard =
               (content.layout === 'bento' || content.layout === 'editorial') &&
-              idx === 0;
+              idx === 0 &&
+              visibleCards.length > 2;
 
             return (
               <InteractiveCard

@@ -42,6 +42,7 @@ export interface BookData {
   accent: 'primary' | 'secondary' | 'blue';
   accentHex: string;
   coverTintHex: string;
+  presentation?: 'book' | 'scroll';
   spreads: BookSpread[];
 }
 
@@ -67,6 +68,7 @@ const SPECIAL_BOOKS: Record<string, BookData> = {
     accent: 'primary',
     accentHex: '#7957E8',
     coverTintHex: '#E9E0FF',
+    presentation: 'scroll',
     spreads: [
       {
         id: 'overview',
@@ -308,6 +310,7 @@ const SPECIAL_BOOKS: Record<string, BookData> = {
     accent: 'blue',
     accentHex: '#F2772F',
     coverTintHex: '#F4D5C2',
+    presentation: 'scroll',
     spreads: [
       {
         id: 'intro',
@@ -1274,6 +1277,9 @@ export function getBookForCard(
 
   const section: DestinationContent =
     DESTINATION_CONTENT[sectionId] ?? DESTINATION_CONTENT['home-lounge'];
+  const cardIndex = section.cards.findIndex((c) => c.title === card.title);
+  const isScroll =
+    cardIndex >= 0 ? cardIndex % 2 === 0 : card.title.length % 2 === 0;
   const accentHex = ACCENT_HEX[card.accent];
   const coverTintHex = COVER_TINT[card.accent];
 
@@ -1358,6 +1364,7 @@ export function getBookForCard(
     accent: card.accent,
     accentHex,
     coverTintHex,
+    presentation: isScroll ? 'scroll' : 'book',
     spreads: [
       {
         id: 'overview',

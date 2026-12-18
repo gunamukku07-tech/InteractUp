@@ -25,7 +25,7 @@ export const TopBar: React.FC<TopBarProps> = ({
     ) ?? NAV_DESTINATIONS[0];
 
   return (
-    <header className="sticky top-0 z-20 hidden items-center justify-between gap-4 border-b border-[rgba(23,24,21,0.10)] bg-[#FAF8F4]/90 px-8 py-3.5 backdrop-blur-md md:flex">
+    <header className="sticky top-0 z-20 hidden items-center justify-between gap-4 border-b border-[rgba(23,24,21,0.10)] bg-[#FAF8F4]/96 px-8 py-3.5 md:flex">
       {/* Left Brand + Breadcrumb */}
       <div className="inline-flex items-center gap-2.5">
         <span className="h-2.5 w-2.5 rounded-full bg-[#171815]" />

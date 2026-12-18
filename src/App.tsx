@@ -15,6 +15,10 @@ import {
 } from './config/sectionIntros';
 import { SoundProvider, useSound } from './controllers/SoundController';
 import { ThemeProvider } from './controllers/ThemeController';
+import {
+  VortexRedirectProvider,
+  useVortexRedirect,
+} from './controllers/VortexRedirectController';
 import { BookReaderProvider } from './components/book/BookReaderProvider';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { AmbientMotionField } from './components/AmbientMotionField';
@@ -55,16 +59,18 @@ const AppShell: React.FC = () => {
   const [activeIntro, setActiveIntro] = useState<SectionIntroConfig | null>(null);
   const location = useLocation();
   const { playSound } = useSound();
+  const { stageRef } = useVortexRedirect();
+  const playSoundRef = useRef(playSound);
+  playSoundRef.current = playSound;
   const isFirstRouteRef = useRef(true);
   const prevPathRef = useRef(location.pathname);
   const mainRef = useRef<HTMLElement | null>(null);
 
   const handleLoaderReady = useCallback(() => {
-    playSound('loadComplete');
-  }, [playSound]);
+    playSoundRef.current('loadComplete');
+  }, []);
 
   useEffect(() => {
-    mainRef.current?.scrollTo({ top: 0, behavior: 'auto' });
     if (isFirstRouteRef.current) {
       isFirstRouteRef.current = false;
       prevPathRef.current = location.pathname;
@@ -72,6 +78,7 @@ const AppShell: React.FC = () => {
     }
     if (prevPathRef.current !== location.pathname) {
       prevPathRef.current = location.pathname;
+      mainRef.current?.scrollTo({ top: 0, behavior: 'auto' });
       const dest =
         NAV_DESTINATIONS.find((d) =>
           d.path === '/'
@@ -83,9 +90,9 @@ const AppShell: React.FC = () => {
         SECTION_INTROS['home-lounge'];
       document.documentElement.dataset.sectionIntro = '1';
       setActiveIntro(intro);
+      playSoundRef.current('pageChange');
     }
-    playSound('pageChange');
-  }, [location.pathname, playSound]);
+  }, [location.pathname]);
 
   // Global Ctrl+K / Cmd+K shortcut for Command Palette
   useEffect(() => {
@@ -104,8 +111,10 @@ const AppShell: React.FC = () => {
   }, [playSound]);
 
   return (
-    <div className="pastel-canvas-bg relative flex min-h-screen w-full flex-col overflow-x-hidden md:h-screen md:flex-row md:overflow-hidden">
-      <CustomCursor />
+    <div
+      ref={stageRef}
+      className="pastel-canvas-bg relative flex min-h-screen w-full flex-col overflow-x-hidden md:h-screen md:flex-row md:overflow-hidden"
+    >
       <AmbientMotionField />
       <CrackOpenIntro onReady={handleLoaderReady} />
 
@@ -127,7 +136,8 @@ const AppShell: React.FC = () => {
       <div className="relative flex-1 overflow-hidden">
         <main
           ref={mainRef}
-          className="relative z-10 h-full w-full overflow-y-auto overflow-x-hidden"
+          style={{ transform: 'translateZ(0)' }}
+          className="relative z-10 h-full w-full overflow-y-auto overflow-x-hidden overscroll-contain"
         >
           <ScrollProgressBar containerRef={mainRef} />
           <TopBar
@@ -216,11 +226,14 @@ export function App() {
       <ThemeProvider>
         <SoundProvider>
           <ErrorBoundary>
-            <BookReaderProvider>
-              <BrowserRouter>
-                <AppShell />
-              </BrowserRouter>
-            </BookReaderProvider>
+            <VortexRedirectProvider>
+              <BookReaderProvider>
+                <BrowserRouter>
+                  <AppShell />
+                </BrowserRouter>
+              </BookReaderProvider>
+            </VortexRedirectProvider>
+            <CustomCursor />
           </ErrorBoundary>
         </SoundProvider>
       </ThemeProvider>

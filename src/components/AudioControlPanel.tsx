@@ -46,7 +46,7 @@ export const AudioControlPanel: React.FC<AudioControlPanelProps> = ({
   }
 
   return (
-    <div className="rounded-2xl border border-[#EAE4F2] bg-white/85 p-2.5 backdrop-blur-md transition-colors hover:border-[#8968E8]/40">
+    <div className="rounded-2xl border border-[#EAE4F2] bg-white/95 p-2.5 transition-colors hover:border-[#8968E8]/40">
       <div className="flex items-center justify-between gap-2">
         <button
           type="button"

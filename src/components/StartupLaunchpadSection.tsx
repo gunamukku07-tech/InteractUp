@@ -3,6 +3,7 @@ import { motion } from 'framer-motion';
 import { Check, Rocket, Sparkles } from 'lucide-react';
 import { EXTERNAL_APPLICATION_LINKS } from '../config/externalLinks';
 import { useSound } from '../controllers/SoundController';
+import { useVortexRedirect } from '../controllers/VortexRedirectController';
 import { ScrollReveal } from './motion/ScrollReveal';
 
 const GUIDELINES = [
@@ -28,6 +29,7 @@ const SEEKING_SKILLS = ['Engineering', 'Product Design', 'Growth & GTM', 'Operat
 
 export const StartupLaunchpadSection: React.FC = () => {
   const { playSound } = useSound();
+  const { redirectWithVortex } = useVortexRedirect();
   const [activeGuideline, setActiveGuideline] = useState<string>('mvp');
   const [selectedSkills, setSelectedSkills] = useState<string[]>(['Engineering']);
   const [ideaTitle, setIdeaTitle] = useState('');
@@ -43,8 +45,7 @@ export const StartupLaunchpadSection: React.FC = () => {
   const handleSubmitPitch = () => {
     const url = EXTERNAL_APPLICATION_LINKS.startupLaunchPitchUrl;
     if (url) {
-      playSound('importantAction');
-      window.open(url, '_blank', 'noopener,noreferrer');
+      redirectWithVortex(url, 'form', 'Opening Startup Pitch Form...');
       return;
     }
     playSound('actionSuccess');

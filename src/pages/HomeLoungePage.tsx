@@ -15,6 +15,7 @@ import { NAV_DESTINATIONS } from '../config/navigation';
 import { DESTINATION_CONTENT } from '../config/destinationContent';
 import { WHATSAPP_GROUP_URL } from '../config/externalLinks';
 import { useIconSoundManager, useSound } from '../controllers/SoundController';
+import { useVortexRedirect } from '../controllers/VortexRedirectController';
 import { HeroOrbitalScene } from '../components/HeroOrbitalScene';
 import { ThreeSceneVisual } from '../components/ThreeSceneVisual';
 import { CentralizedApplicationPortal } from '../components/CentralizedApplicationPortal';
@@ -95,6 +96,7 @@ const clamp01 = (v: number) => Math.max(0, Math.min(1, v));
 
 export const HomeLoungePage: React.FC = () => {
   const { playSound } = useSound();
+  const { redirectWithVortex } = useVortexRedirect();
   const { playIconSound } = useIconSoundManager();
   const { openBook } = useBookReader();
   const prefersReducedMotion = useReducedMotion();
@@ -113,10 +115,13 @@ export const HomeLoungePage: React.FC = () => {
   const secondaryCards = content.cards.slice(1);
 
   const handleJoin = () => {
-    playSound('actionSuccess');
     setJoined(true);
     window.setTimeout(() => setJoined(false), 1800);
-    window.open(WHATSAPP_GROUP_URL, '_blank', 'noopener,noreferrer');
+    redirectWithVortex(
+      WHATSAPP_GROUP_URL,
+      'whatsapp',
+      'Entering InteractUp WhatsApp...'
+    );
   };
 
   useEffect(() => {

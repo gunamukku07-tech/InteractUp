@@ -50,10 +50,53 @@ export const ImmersionProgrammeModules: React.FC = () => {
   const [selectedGameNum, setSelectedGameNum] = useState<string>('01');
   const [showAllLandmarks, setShowAllLandmarks] = useState(false);
   const [activeLandmarkIdx, setActiveLandmarkIdx] = useState<number | null>(null);
+  const [landmarkDir, setLandmarkDir] = useState<number>(0);
   const [activeDayId, setActiveDayId] = useState<string>('day-2');
   const [cohortSize, setCohortSize] = useState<number>(20);
   const [durationDays, setDurationDays] = useState<number>(2);
+  const [magicPulse, setMagicPulse] = useState(0);
+  const [magicSparks, setMagicSparks] = useState<
+    { id: number; target: 'cohort' | 'duration'; pct: number; dx: number; dy: number; color: string }[]
+  >([]);
   const [proposalRequested, setProposalRequested] = useState(false);
+
+  const spawnMagicSparks = (target: 'cohort' | 'duration', pct: number, isUp: boolean) => {
+    const colors = isUp
+      ? ['#6D4AFF', '#EC6FD1', '#2DD4BF']
+      : ['#9075E8', '#F4A261', '#60A5FA'];
+    const baseId = Date.now() + Math.random();
+    const batch = [0, 1, 2].map((i) => ({
+      id: baseId + i * 0.01,
+      target,
+      pct,
+      dx: (i - 1) * 18 + (Math.random() * 8 - 4),
+      dy: isUp ? -22 - i * 6 : -14 - i * 4,
+      color: colors[i % colors.length],
+    }));
+    setMagicSparks((prev) => [...prev.slice(-6), ...batch]);
+    setMagicPulse((p) => p + 1);
+    window.setTimeout(() => {
+      setMagicSparks((prev) => prev.filter((s) => !batch.some((b) => b.id === s.id)));
+    }, 520);
+  };
+
+  const handleCohortChange = (nextVal: number) => {
+    if (nextVal === cohortSize) return;
+    const isUp = nextVal > cohortSize;
+    playSound(isUp ? 'magicUp' : 'magicDown');
+    setCohortSize(nextVal);
+    const pct = ((nextVal - 20) / (150 - 20)) * 100;
+    spawnMagicSparks('cohort', pct, isUp);
+  };
+
+  const handleDurationChange = (nextVal: number) => {
+    if (nextVal === durationDays) return;
+    const isUp = nextVal > durationDays;
+    playSound(isUp ? 'magicUp' : 'magicDown');
+    setDurationDays(nextVal);
+    const pct = ((nextVal - 2) / (7 - 2)) * 100;
+    spawnMagicSparks('duration', pct, isUp);
+  };
 
   useEffect(() => {
     if (activeLandmarkIdx === null) return;
@@ -62,12 +105,14 @@ export const ImmersionProgrammeModules: React.FC = () => {
         playSound('modalClose');
         setActiveLandmarkIdx(null);
       } else if (e.key === 'ArrowRight') {
-        playSound('tabSwitch');
+        playSound('magicUp');
+        setLandmarkDir(1);
         setActiveLandmarkIdx((prev) =>
           prev === null ? null : (prev + 1) % DELHI_LANDMARKS.length
         );
       } else if (e.key === 'ArrowLeft') {
-        playSound('tabSwitch');
+        playSound('magicDown');
+        setLandmarkDir(-1);
         setActiveLandmarkIdx((prev) =>
           prev === null
             ? null
@@ -414,7 +459,8 @@ export const ImmersionProgrammeModules: React.FC = () => {
                   ease: [0.22, 1, 0.36, 1],
                 }}
                 onClick={() => {
-                  playSound('modalOpen');
+                  playSound('magicUp');
+                  setLandmarkDir(0);
                   setActiveLandmarkIdx(idx);
                 }}
                 className={`group flex flex-col gap-3 rounded-2xl border p-3.5 text-left transition-all hover:-translate-y-0.5 hover:shadow-md sm:flex-row sm:items-center ${LANDMARK_CARD_BG[spot.accent]} ${
@@ -609,44 +655,126 @@ export const ImmersionProgrammeModules: React.FC = () => {
                   All-inclusive programmes starting from <strong>₹3,000 per student per day</strong>.
                 </p>
 
-                <div className="mt-5 space-y-4">
+                <div className="mt-5 space-y-5">
                   <div>
                     <div className="flex items-center justify-between text-xs font-semibold text-[#29253B]">
                       <span>Cohort Size</span>
-                      <span className="font-mono-tech text-[#6D4AFF]">
+                      <motion.span
+                        key={`cohort-${cohortSize}`}
+                        initial={{ scale: 1.18, color: '#EC6FD1' }}
+                        animate={{ scale: 1, color: '#6D4AFF' }}
+                        transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+                        className="inline-flex items-center gap-1 rounded-full bg-[#6D4AFF]/10 px-2.5 py-0.5 font-mono-tech font-bold"
+                      >
+                        <Sparkles className="h-3 w-3" />
                         {cohortSize} students
-                      </span>
+                      </motion.span>
                     </div>
-                    <input
-                      type="range"
-                      min={20}
-                      max={150}
-                      step={5}
-                      value={cohortSize}
-                      onChange={(e) => setCohortSize(Number(e.target.value))}
-                      aria-label="Cohort Size"
-                      className="mt-1.5 w-full accent-[#6D4AFF]"
-                    />
+                    <div className="relative mt-2.5 flex items-center">
+                      {/* Magical Aurora Track Fill */}
+                      <div className="pointer-events-none relative h-2.5 w-full overflow-hidden rounded-full bg-[#E6E0F5]">
+                        <div
+                          className="h-full rounded-full transition-[width] duration-150 ease-out"
+                          style={{
+                            width: `${((cohortSize - 20) / (150 - 20)) * 100}%`,
+                            background:
+                              'linear-gradient(90deg, #6D4AFF 0%, #EC6FD1 60%, #2DD4BF 100%)',
+                          }}
+                        />
+                      </div>
+                      <input
+                        type="range"
+                        min={20}
+                        max={150}
+                        step={5}
+                        value={cohortSize}
+                        onChange={(e) => handleCohortChange(Number(e.target.value))}
+                        aria-label="Cohort Size"
+                        className="absolute inset-0 h-full w-full cursor-pointer opacity-0"
+                      />
+                      {/* Glowing Magical Thumb */}
+                      <div
+                        className="pointer-events-none absolute top-1/2 h-5 w-5 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-white bg-[#6D4AFF] shadow-[0_0_14px_rgba(109,74,255,0.65)] transition-[left] duration-150 ease-out"
+                        style={{ left: `${((cohortSize - 20) / (150 - 20)) * 100}%` }}
+                      />
+                      {/* Floating Sparkles */}
+                      <AnimatePresence>
+                        {magicSparks
+                          .filter((s) => s.target === 'cohort')
+                          .map((s) => (
+                            <motion.span
+                              key={s.id}
+                              initial={{ opacity: 1, scale: 0.5, x: 0, y: 0 }}
+                              animate={{ opacity: 0, scale: 1.25, x: s.dx, y: s.dy }}
+                              exit={{ opacity: 0 }}
+                              transition={{ duration: 0.48, ease: 'easeOut' }}
+                              style={{ left: `${s.pct}%`, backgroundColor: s.color }}
+                              className="pointer-events-none absolute top-1/2 h-2 w-2 -translate-x-1/2 -translate-y-1/2 rounded-full shadow-sm"
+                            />
+                          ))}
+                      </AnimatePresence>
+                    </div>
                   </div>
 
                   <div>
                     <div className="flex items-center justify-between text-xs font-semibold text-[#29253B]">
                       <span>Immersion Duration (Extendable)</span>
-                      <span className="font-mono-tech text-[#6D4AFF]">
+                      <motion.span
+                        key={`dur-${durationDays}`}
+                        initial={{ scale: 1.18, color: '#EC6FD1' }}
+                        animate={{ scale: 1, color: '#6D4AFF' }}
+                        transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+                        className="inline-flex items-center gap-1 rounded-full bg-[#6D4AFF]/10 px-2.5 py-0.5 font-mono-tech font-bold"
+                      >
+                        <Sparkles className="h-3 w-3" />
                         {durationDays} days
-                      </span>
+                      </motion.span>
                     </div>
-                    <input
-                      type="range"
-                      min={2}
-                      max={7}
-                      step={1}
-                      value={durationDays}
-                      onChange={(e) => setDurationDays(Number(e.target.value))}
-                      aria-label="Immersion Duration"
-                      className="mt-1.5 w-full accent-[#6D4AFF]"
-                    />
-                    <div className="mt-0.5 flex justify-between font-mono-tech text-[10px] text-[#777386]">
+                    <div className="relative mt-2.5 flex items-center">
+                      {/* Magical Aurora Track Fill */}
+                      <div className="pointer-events-none relative h-2.5 w-full overflow-hidden rounded-full bg-[#E6E0F5]">
+                        <div
+                          className="h-full rounded-full transition-[width] duration-150 ease-out"
+                          style={{
+                            width: `${((durationDays - 2) / (7 - 2)) * 100}%`,
+                            background:
+                              'linear-gradient(90deg, #6D4AFF 0%, #EC6FD1 60%, #2DD4BF 100%)',
+                          }}
+                        />
+                      </div>
+                      <input
+                        type="range"
+                        min={2}
+                        max={7}
+                        step={1}
+                        value={durationDays}
+                        onChange={(e) => handleDurationChange(Number(e.target.value))}
+                        aria-label="Immersion Duration"
+                        className="absolute inset-0 h-full w-full cursor-pointer opacity-0"
+                      />
+                      {/* Glowing Magical Thumb */}
+                      <div
+                        className="pointer-events-none absolute top-1/2 h-5 w-5 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-white bg-[#6D4AFF] shadow-[0_0_14px_rgba(109,74,255,0.65)] transition-[left] duration-150 ease-out"
+                        style={{ left: `${((durationDays - 2) / (7 - 2)) * 100}%` }}
+                      />
+                      {/* Floating Sparkles */}
+                      <AnimatePresence>
+                        {magicSparks
+                          .filter((s) => s.target === 'duration')
+                          .map((s) => (
+                            <motion.span
+                              key={s.id}
+                              initial={{ opacity: 1, scale: 0.5, x: 0, y: 0 }}
+                              animate={{ opacity: 0, scale: 1.25, x: s.dx, y: s.dy }}
+                              exit={{ opacity: 0 }}
+                              transition={{ duration: 0.48, ease: 'easeOut' }}
+                              style={{ left: `${s.pct}%`, backgroundColor: s.color }}
+                              className="pointer-events-none absolute top-1/2 h-2 w-2 -translate-x-1/2 -translate-y-1/2 rounded-full shadow-sm"
+                            />
+                          ))}
+                      </AnimatePresence>
+                    </div>
+                    <div className="mt-1.5 flex justify-between font-mono-tech text-[10px] text-[#777386]">
                       <span>2 Days</span>
                       <span>4 Days</span>
                       <span>7 Days</span>
@@ -654,22 +782,40 @@ export const ImmersionProgrammeModules: React.FC = () => {
                   </div>
                 </div>
 
-                <div className="mt-5 space-y-2 rounded-2xl border border-[rgba(23,24,21,0.10)] bg-white/90 p-4">
+                <motion.div
+                  key={`box-${magicPulse}`}
+                  initial={magicPulse > 0 ? { boxShadow: '0 0 0 2px rgba(109,74,255,0.38)' } : false}
+                  animate={{ boxShadow: '0 0 0 0px rgba(109,74,255,0)' }}
+                  transition={{ duration: 0.45, ease: 'easeOut' }}
+                  className="mt-5 space-y-2 rounded-2xl border border-[rgba(23,24,21,0.10)] bg-white/95 p-4"
+                >
                   <div className="flex items-center justify-between text-xs text-[#777386]">
                     <span>Starting rate per student</span>
-                    <span className="font-mono-tech font-semibold text-[#171815]">
+                    <motion.span
+                      key={`rate-${ratePerStudent}`}
+                      initial={{ scale: 1.1 }}
+                      animate={{ scale: 1 }}
+                      transition={{ duration: 0.25 }}
+                      className="font-mono-tech font-semibold text-[#171815]"
+                    >
                       {formatINR(ratePerStudent)}
-                    </span>
+                    </motion.span>
                   </div>
                   <div className="flex items-center justify-between border-t border-[rgba(23,24,21,0.08)] pt-2">
                     <span className="text-xs font-semibold text-[#29253B]">
                       Estimated Cohort Total (Starting)
                     </span>
-                    <span className="font-display text-xl font-extrabold text-[#6D4AFF]">
+                    <motion.span
+                      key={`total-${totalCohortEstimate}`}
+                      initial={{ scale: 1.12, color: '#EC6FD1' }}
+                      animate={{ scale: 1, color: '#6D4AFF' }}
+                      transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
+                      className="font-display text-xl font-extrabold"
+                    >
                       {formatINR(totalCohortEstimate)}
-                    </span>
+                    </motion.span>
                   </div>
-                </div>
+                </motion.div>
               </div>
 
               <button
@@ -746,52 +892,90 @@ export const ImmersionProgrammeModules: React.FC = () => {
                   playSound('modalClose');
                   setActiveLandmarkIdx(null);
                 }}
-                className="fixed inset-0 z-50 flex items-center justify-center bg-[#171815]/70 p-4 backdrop-blur-sm"
+                className="fixed inset-0 z-50 flex items-center justify-center bg-[#171815]/72 p-4"
               >
                 <motion.div
-                  key={DELHI_LANDMARKS[activeLandmarkIdx].title}
-                  initial={{ opacity: 0, scale: 0.92, y: 18 }}
-                  animate={{ opacity: 1, scale: 1, y: 0 }}
-                  exit={{ opacity: 0, scale: 0.94, y: 12 }}
-                  transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+                  key="landmark-modal-shell"
+                  initial={{
+                    opacity: 0,
+                    scale: 0.82,
+                    y: 28,
+                    boxShadow: '0 0 0 3px rgba(109, 74, 255, 0.45), 0 28px 60px rgba(23, 24, 21, 0.35)',
+                  }}
+                  animate={{
+                    opacity: 1,
+                    scale: 1,
+                    y: 0,
+                    boxShadow: '0 0 0 0px rgba(109, 74, 255, 0), 0 25px 50px -12px rgba(0, 0, 0, 0.25)',
+                  }}
+                  exit={{ opacity: 0, scale: 0.88, y: 18 }}
+                  transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
                   onClick={(e) => e.stopPropagation()}
-                  className="relative w-full max-w-2xl overflow-hidden rounded-[28px] border border-white/20 bg-[#FAF8F4] shadow-2xl"
+                  className="relative w-full max-w-2xl overflow-hidden rounded-[28px] border border-white/25 bg-[#FAF8F4]"
                 >
-                  <div className="relative h-64 w-full bg-[#F2EFE8] sm:h-80">
-                    <img
-                      src={DELHI_LANDMARKS[activeLandmarkIdx].imageUrl}
-                      alt={DELHI_LANDMARKS[activeLandmarkIdx].title}
-                      className="h-full w-full object-cover"
-                    />
-                    <button
-                      type="button"
-                      onClick={() => {
-                        playSound('modalClose');
-                        setActiveLandmarkIdx(null);
+                  <AnimatePresence mode="wait" custom={landmarkDir}>
+                    <motion.div
+                      key={DELHI_LANDMARKS[activeLandmarkIdx].title}
+                      custom={landmarkDir}
+                      variants={{
+                        enter: (dir: number) =>
+                          dir === 0
+                            ? { opacity: 0, x: 0, scale: 0.94 }
+                            : { opacity: 0, x: dir > 0 ? 56 : -56, scale: 0.97 },
+                        center: { opacity: 1, x: 0, scale: 1 },
+                        exit: (dir: number) => ({
+                          opacity: 0,
+                          x: dir >= 0 ? -56 : 56,
+                          scale: 0.97,
+                        }),
                       }}
-                      aria-label="Close landmark preview"
-                      className="absolute right-3.5 top-3.5 flex h-9 w-9 items-center justify-center rounded-full bg-[#171815]/80 text-white transition-colors hover:bg-[#171815]"
+                      initial="enter"
+                      animate="center"
+                      exit="exit"
+                      transition={{ duration: 0.32, ease: [0.22, 1, 0.36, 1] }}
                     >
-                      <X className="h-4 w-4" />
-                    </button>
-                    <span className="absolute bottom-3 left-3.5 inline-flex items-center gap-1.5 rounded-full bg-[#FAF8F4]/95 px-3 py-1 font-mono-tech text-[10px] font-semibold uppercase tracking-[0.08em] text-[#171815] shadow-xs">
-                      <MapPin className="h-3 w-3 text-[#6D4AFF]" />
-                      {DELHI_LANDMARKS[activeLandmarkIdx].location}
-                    </span>
-                  </div>
+                      <div className="relative h-64 w-full overflow-hidden bg-[#F2EFE8] sm:h-80">
+                        <motion.img
+                          initial={{ scale: 1.07 }}
+                          animate={{ scale: 1 }}
+                          transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+                          src={DELHI_LANDMARKS[activeLandmarkIdx].imageUrl}
+                          alt={DELHI_LANDMARKS[activeLandmarkIdx].title}
+                          className="h-full w-full object-cover"
+                        />
+                        <button
+                          type="button"
+                          onClick={() => {
+                            playSound('modalClose');
+                            setActiveLandmarkIdx(null);
+                          }}
+                          aria-label="Close landmark preview"
+                          className="absolute right-3.5 top-3.5 flex h-9 w-9 items-center justify-center rounded-full bg-[#171815]/80 text-white transition-colors hover:bg-[#171815]"
+                        >
+                          <X className="h-4 w-4" />
+                        </button>
+                        <span className="absolute bottom-3 left-3.5 inline-flex items-center gap-1.5 rounded-full bg-[#FAF8F4]/95 px-3 py-1 font-mono-tech text-[10px] font-semibold uppercase tracking-[0.08em] text-[#171815] shadow-xs">
+                          <MapPin className="h-3 w-3 text-[#6D4AFF]" />
+                          {DELHI_LANDMARKS[activeLandmarkIdx].location}
+                        </span>
+                      </div>
 
-                  <div className="p-5 sm:p-6">
-                    <span className="font-mono-tech text-[10px] font-semibold uppercase tracking-[0.1em] text-[#6D4AFF]">
-                      {DELHI_LANDMARKS[activeLandmarkIdx].tag}
-                    </span>
-                    <h3 className="mt-1 font-display text-2xl font-bold text-[#171815]">
-                      {DELHI_LANDMARKS[activeLandmarkIdx].title}
-                    </h3>
-                    <p className="mt-2 text-xs leading-relaxed text-[#55545D] sm:text-sm">
-                      {DELHI_LANDMARKS[activeLandmarkIdx].detail}
-                    </p>
+                      <div className="p-5 sm:p-6">
+                        <span className="font-mono-tech text-[10px] font-semibold uppercase tracking-[0.1em] text-[#6D4AFF]">
+                          {DELHI_LANDMARKS[activeLandmarkIdx].tag}
+                        </span>
+                        <h3 className="mt-1 font-display text-2xl font-bold text-[#171815]">
+                          {DELHI_LANDMARKS[activeLandmarkIdx].title}
+                        </h3>
+                        <p className="mt-2 text-xs leading-relaxed text-[#55545D] sm:text-sm">
+                          {DELHI_LANDMARKS[activeLandmarkIdx].detail}
+                        </p>
+                      </div>
+                    </motion.div>
+                  </AnimatePresence>
 
-                    <div className="mt-5 flex items-center justify-between border-t border-[rgba(23,24,21,0.08)] pt-4">
+                  <div className="px-5 pb-5 sm:px-6 sm:pb-6">
+                    <div className="flex items-center justify-between border-t border-[rgba(23,24,21,0.08)] pt-4">
                       <span className="font-mono-tech text-[11px] text-[#777386]">
                         {activeLandmarkIdx + 1} / {DELHI_LANDMARKS.length}
                       </span>
@@ -799,7 +983,8 @@ export const ImmersionProgrammeModules: React.FC = () => {
                         <button
                           type="button"
                           onClick={() => {
-                            playSound('tabSwitch');
+                            playSound('magicDown');
+                            setLandmarkDir(-1);
                             setActiveLandmarkIdx(
                               (activeLandmarkIdx - 1 + DELHI_LANDMARKS.length) %
                                 DELHI_LANDMARKS.length
@@ -813,7 +998,8 @@ export const ImmersionProgrammeModules: React.FC = () => {
                         <button
                           type="button"
                           onClick={() => {
-                            playSound('tabSwitch');
+                            playSound('magicUp');
+                            setLandmarkDir(1);
                             setActiveLandmarkIdx(
                               (activeLandmarkIdx + 1) % DELHI_LANDMARKS.length
                             );

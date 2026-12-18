@@ -12,6 +12,7 @@ import {
   type ExternalApplicationConfig,
 } from '../config/externalLinks';
 import { useSound } from '../controllers/SoundController';
+import { useVortexRedirect } from '../controllers/VortexRedirectController';
 import { ScrollReveal } from './motion/ScrollReveal';
 
 type AnnouncementCategory = 'All' | 'ACTIVE SLOTS' | 'COMMUNITY UPDATE' | 'GLOBAL ACHIEVEMENT';
@@ -76,6 +77,7 @@ const CATEGORIES: AnnouncementCategory[] = [
 
 export const AnnouncementsHubSection: React.FC = () => {
   const { playSound } = useSound();
+  const { redirectWithVortex } = useVortexRedirect();
   const [activeCategory, setActiveCategory] = useState<AnnouncementCategory>('All');
   const [actionedIds, setActionedIds] = useState<Record<string, boolean>>({});
   const [savedIds, setSavedIds] = useState<Record<string, boolean>>({});
@@ -89,8 +91,7 @@ export const AnnouncementsHubSection: React.FC = () => {
   const handleAction = (item: AnnouncementItem) => {
     const url = item.externalKey ? EXTERNAL_APPLICATION_LINKS[item.externalKey] : null;
     if (url) {
-      playSound('importantAction');
-      window.open(url, '_blank', 'noopener,noreferrer');
+      redirectWithVortex(url, 'form', `Opening ${item.title}...`);
       return;
     }
     playSound('actionSuccess');

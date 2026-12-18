@@ -3,6 +3,7 @@ import { motion } from 'framer-motion';
 import { Brain, Check, Lightbulb, Sparkles } from 'lucide-react';
 import { EXTERNAL_APPLICATION_LINKS } from '../config/externalLinks';
 import { useSound } from '../controllers/SoundController';
+import { useVortexRedirect } from '../controllers/VortexRedirectController';
 import { ScrollReveal } from './motion/ScrollReveal';
 
 const MIND_NUTRIENT_HIGHLIGHTS = [
@@ -20,14 +21,14 @@ const TOPIC_TRACKS = [
 
 export const MindNutrientsSection: React.FC = () => {
   const { playSound } = useSound();
+  const { redirectWithVortex } = useVortexRedirect();
   const [selectedTopic, setSelectedTopic] = useState<string>(TOPIC_TRACKS[0]);
   const [applied, setApplied] = useState(false);
 
   const handleApplyInvite = () => {
     const url = EXTERNAL_APPLICATION_LINKS.circleMatchProfileFormUrl;
     if (url) {
-      playSound('importantAction');
-      window.open(url, '_blank', 'noopener,noreferrer');
+      redirectWithVortex(url, 'form', 'Opening Mind Nutrients Form...');
       return;
     }
     playSound('actionSuccess');
