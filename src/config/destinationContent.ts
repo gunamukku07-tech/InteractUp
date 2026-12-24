@@ -56,9 +56,9 @@ export interface DestinationContent {
 export const DESTINATION_CONTENT: Record<string, DestinationContent> = {
   'home-lounge': {
     eyebrow: 'National Student Collective',
-    headline: 'A Warm Space Where Student Creators Connect & Lead',
+    headline: 'A Space Where Students Connect, Practice & Lead',
     description:
-      'Welcome to Home Lounge—your central gathering space for campus initiatives, peer circles, open conversations, and national student programs.',
+      'Home Lounge is the main hub for campus initiatives, peer circles, speaking sessions, and national student programs across InteractUp.',
     primaryAction: 'Explore Active Circles',
     layout: 'bento',
     tint: 'peach',
@@ -139,10 +139,10 @@ export const DESTINATION_CONTENT: Record<string, DestinationContent> = {
     },
   },
   immersion: {
-    eyebrow: 'Experiential Labs',
-    headline: 'Hands-On Immersion Studios & Live Workshops',
+    eyebrow: 'Hands-On Labs',
+    headline: 'Practical Immersion Studios & Live Workshops',
     description:
-      'Step into interactive learning rooms where student cohorts experiment with AI systems, product design, and rapid prototyping together.',
+      'Join interactive learning sessions where student cohorts work on AI systems, product design, and rapid prototyping together.',
     primaryAction: 'Join Next Studio',
     layout: 'split',
     tint: 'lavender',
@@ -225,9 +225,9 @@ export const DESTINATION_CONTENT: Record<string, DestinationContent> = {
   },
   'speak-booth': {
     eyebrow: 'Open Mic & Debates',
-    headline: 'Speak Booth: Unfiltered Student Voices',
+    headline: 'Speak Booth: Open Practice for Student Speakers',
     description:
-      'Host spontaneous voice rooms, practice startup pitches, and debate ideas that shape campus culture and youth leadership.',
+      'Join live voice rooms, practice startup pitches, and debate ideas in a supportive space built for everyday communication.',
     primaryAction: 'Reserve Mic Slot',
     layout: 'editorial',
     tint: 'peach',
@@ -448,9 +448,9 @@ export const DESTINATION_CONTENT: Record<string, DestinationContent> = {
   },
   'circle-matches': {
     eyebrow: 'Peer Discovery',
-    headline: 'Find Your Co-Builders Through Circle Matches',
+    headline: 'Find Project Partners Through Circle Matches',
     description:
-      'Smart interest-based matching pairs you with complementary student peers for hackathons, research, and side projects.',
+      'Interest-based matching pairs you with students who bring complementary skills for hackathons, research, and side projects.',
     primaryAction: 'Update Match Profile',
     layout: 'split',
     tint: 'lavender',
@@ -617,10 +617,10 @@ export const DESTINATION_CONTENT: Record<string, DestinationContent> = {
     },
   },
   'national-core-committee': {
-    eyebrow: 'Student Governance',
+    eyebrow: 'Student Governance & Campus Chapters',
     headline: 'Meet the National Core Committee',
     description:
-      'Transparent student leadership guiding chapter operations, community standards, partnerships, and national programs.',
+      'Student leadership guiding chapter operations, community standards, partnerships, and national programs. Colleges can start an InteractUp club to give students structured speaking, project, and leadership opportunities while gaining a managed chapter supported by playbooks, event kits, regional stewards, and cohort insights—apply through the onboarding desk to get started.',
     primaryAction: 'View Chapter Directory',
     layout: 'editorial',
     tint: 'sky',
@@ -702,9 +702,9 @@ export const DESTINATION_CONTENT: Record<string, DestinationContent> = {
   },
   'startup-launch': {
     eyebrow: 'Student Ventures',
-    headline: 'Startup Launch: From Dorm Idea to Demo Day',
+    headline: 'Startup Launch: From Campus Idea to Demo Day',
     description:
-      'An incubator runway built for student founders—offering early user testing, alumni mentorship, and national showcase stages.',
+      'An incubator track built for student founders, offering early user testing, alumni mentorship, and national showcase stages.',
     primaryAction: 'Submit Venture Deck',
     layout: 'bento',
     tint: 'mint',
@@ -786,10 +786,10 @@ export const DESTINATION_CONTENT: Record<string, DestinationContent> = {
     },
   },
   'mind-nutrients': {
-    eyebrow: 'Curated Wisdom',
-    headline: 'Mind Nutrients: Frameworks for Sharp Thinking',
+    eyebrow: 'Shared Learning',
+    headline: 'Mind Nutrients: Practical Frameworks for Clear Thinking',
     description:
-      'Bite-sized essays, mental models, and creative prompts curated by senior fellows to fuel clarity, resilience, and curiosity.',
+      'Short essays, mental models, and reflection prompts curated by senior fellows to support clarity, steady habits, and curiosity.',
     primaryAction: 'Browse Reading List',
     layout: 'editorial',
     tint: 'lavender',
@@ -870,10 +870,10 @@ export const DESTINATION_CONTENT: Record<string, DestinationContent> = {
     },
   },
   'impact-brand': {
-    eyebrow: 'Footprint & Identity',
+    eyebrow: 'Impact, College & Brand Partnerships',
     headline: 'Measuring Our National Community Impact',
     description:
-      'Explore verified chapter outcomes, social initiatives, partner collaborations, and the official InteractUp visual identity kit.',
+      'Explore chapter outcomes, social initiatives, and the InteractUp visual identity kit. Brands and colleges collaborate with our student community through campus activations, case competitions, workshops, hackathons, and field research—submit a partner inquiry to start a conversation.',
     primaryAction: 'Partner With Us',
     layout: 'split',
     tint: 'peach',

@@ -7,9 +7,9 @@ import { useVortexRedirect } from '../controllers/VortexRedirectController';
 import { ScrollReveal } from './motion/ScrollReveal';
 
 const MIND_NUTRIENT_HIGHLIGHTS = [
-  'Refines rapid thought structuring under strict timers.',
-  'Accelerates upskilling by teaching others what you learn.',
-  'Builds lasting, zero-jealousy professional networks.',
+  'Sharpens structured thinking under clear time limits.',
+  'Speeds up learning by teaching topics back to peers.',
+  'Builds supportive peer networks across disciplines.',
 ];
 
 const TOPIC_TRACKS = [

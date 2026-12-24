@@ -25,7 +25,7 @@ const ALL_OPPORTUNITIES: Record<string, PortalOpportunity> = {
     category: 'Community Dispatch',
     title: 'InteractUp WhatsApp Official',
     description:
-      'Receive weekly chapter drops, live session invites, and national announcements.',
+      'Get weekly chapter updates, live session invites, and national announcements.',
     accent: 'sage',
     externalKey: 'whatsappGroupUrl',
     fallbackRoute: '/announcements',
@@ -47,7 +47,7 @@ const ALL_OPPORTUNITIES: Record<string, PortalOpportunity> = {
     category: 'Speaking & Poise',
     title: 'Certified Fluency Coaching',
     description:
-      'Step into guided speaking cohorts, impromptu drills, and stage confidence feedback.',
+      'Join guided speaking cohorts with impromptu practice and constructive feedback.',
     accent: 'peach',
     externalKey: 'speakBoothSlotFormUrl',
     fallbackRoute: '/speak-booth',
@@ -58,7 +58,7 @@ const ALL_OPPORTUNITIES: Record<string, PortalOpportunity> = {
     category: 'Personal Brand',
     title: 'LinkedIn Personal Branding',
     description:
-      'Turn your shipped projects, debates, and milestones into sharp editorial stories.',
+      'Turn your projects, debates, and achievements into clear, engaging LinkedIn posts.',
     accent: 'lime',
     fallbackRoute: '/impact-brand',
     ctaLabel: 'Explore Track',

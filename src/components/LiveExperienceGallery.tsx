@@ -105,7 +105,7 @@ export const LiveExperienceGallery: React.FC = () => {
             The Live Experience Gallery
           </h2>
           <p className="mt-1 max-w-2xl text-xs leading-relaxed text-[#777386] sm:text-sm">
-            Real-life glimpses of our masterclasses, mock presses, debate battles, and offline networking chapters.
+            Glimpses of our tech showcases, workshops, masterclasses, debate battles, and offline networking chapters.
           </p>
         </div>
 

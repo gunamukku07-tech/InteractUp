@@ -37,7 +37,7 @@ const ANNOUNCEMENTS: AnnouncementItem[] = [
     date: 'May 2026',
     title: "Mrs. Shukla's Fluency Chapters: Mon/Wed Slots Open",
     description:
-      'Mrs. Shweta Shukla has opened 2 remaining slot allocations for the intensive impromptu speaking and operations coaching batches. Batch sizes are strictly capped at 4 people to maximize diagnostics.',
+      'Mrs. Shweta Shukla has opened 2 remaining slot allocations for the intensive impromptu speaking and operations coaching batches. Batch sizes are capped at 4 people so every participant receives focused feedback.',
     ctaLabel: 'BOOK SLOT ALLOCATION',
     ctaVariant: 'solid',
     confirmedLabel: 'SLOT ALLOCATION REQUESTED',
@@ -50,7 +50,7 @@ const ANNOUNCEMENTS: AnnouncementItem[] = [
     date: 'May 2026',
     title: 'Connect Circle: City Chapter Bangalore Meetup',
     description:
-      'Announcing the offline Bangalore Chapter mixer for students and professionals across all streams next weekend. Exchange zero-ego referrals, share CV diagnostics, and build real human support chapters.',
+      'Announcing the offline Bangalore Chapter mixer for students and professionals across all streams next weekend. Share referrals, get CV feedback, and build genuine peer connections.',
     ctaLabel: 'REQUEST INVITE',
     ctaVariant: 'outline',
     confirmedLabel: 'INVITE REQUESTED',

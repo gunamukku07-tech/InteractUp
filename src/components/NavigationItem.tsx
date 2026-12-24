@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { NavLink } from 'react-router-dom';
-import { motion } from 'framer-motion';
+import { motion, useReducedMotion } from 'framer-motion';
 import type { NavDestination } from '../config/navigation';
 import { useIconSoundManager } from '../controllers/SoundController';
 import { AnimatedNavigationIcon } from './icons/AnimatedNavigationIcon';
@@ -11,6 +11,9 @@ interface NavigationItemProps {
   collapsed: boolean;
   isActive: boolean;
   onSelect?: () => void;
+  dockScale?: number;
+  onDockHover?: () => void;
+  onDockLeave?: () => void;
 }
 
 export const ICON_COLOR_THEMES: Record<
@@ -79,7 +82,11 @@ export const NavigationItem: React.FC<NavigationItemProps> = ({
   collapsed,
   isActive,
   onSelect,
+  dockScale = 1,
+  onDockHover,
+  onDockLeave,
 }) => {
+  const prefersReducedMotion = Boolean(useReducedMotion());
   const [hovered, setHovered] = useState(false);
   const [clicked, setClicked] = useState(false);
   const { playIconSound } = useIconSoundManager();
@@ -92,11 +99,17 @@ export const NavigationItem: React.FC<NavigationItemProps> = ({
   };
 
   return (
-    <motion.div
-      layout
+    <div
       className="relative"
-      onMouseEnter={() => setHovered(true)}
-      onMouseLeave={() => setHovered(false)}
+      style={{ zIndex: hovered ? 20 : 1 }}
+      onMouseEnter={() => {
+        setHovered(true);
+        onDockHover?.();
+      }}
+      onMouseLeave={() => {
+        setHovered(false);
+        onDockLeave?.();
+      }}
     >
       <NavLink
         to={item.path}
@@ -104,36 +117,49 @@ export const NavigationItem: React.FC<NavigationItemProps> = ({
         onClick={handleClick}
         aria-label={item.label}
         aria-current={isActive ? 'page' : undefined}
-        className={`group relative flex min-h-[44px] items-center overflow-hidden rounded-2xl transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8968E8]/40 ${
-          collapsed ? 'justify-center px-2 py-2' : 'gap-3 px-2.5 py-2'
+        className={`group relative flex items-center overflow-hidden transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6E56CF]/35 ${
+          collapsed
+            ? 'mx-auto h-11 w-11 justify-center rounded-full'
+            : 'min-h-[42px] gap-3 rounded-full px-2.5 py-1.5'
         }`}
       >
-        {/* Active ink pill */}
+        {/* Sliding Elevated White Pill (Sidebar V11 active highlight) */}
         {isActive && (
           <motion.span
             layoutId="activeNavIndicator"
-            transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
-            className="absolute inset-0 rounded-xl bg-[#171815]"
+            transition={{
+              type: 'spring',
+              stiffness: 380,
+              damping: 32,
+              mass: 0.85,
+            }}
+            className="absolute inset-0 rounded-full border border-white bg-white shadow-[0_6px_18px_rgba(29,29,31,0.09),0_1px_3px_rgba(29,29,31,0.05)]"
           />
         )}
 
-        {/* Hover soft tint for inactive items */}
+        {/* Translucent Hover Glass Capsule for Inactive Items */}
         {!isActive && (
-          <span className="absolute inset-0 rounded-xl border border-transparent transition-all duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:border-[rgba(23,24,21,0.10)] group-hover:bg-[#F2EFE8]/80" />
+          <span className="absolute inset-0 rounded-full border border-transparent bg-transparent transition-all duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:border-white/80 group-hover:bg-white/60 group-hover:shadow-[0_2px_8px_rgba(29,29,31,0.04)]" />
         )}
 
-        {/* Icon Container */}
-        <motion.span
-          animate={
-            clicked
-              ? { scale: [1, 0.84, 1.14, 1], rotate: [0, -8, 6, 0] }
-              : { scale: 1, rotate: 0 }
-          }
-          transition={{ duration: 0.34, ease: [0.22, 1, 0.36, 1] }}
-          className={`relative z-10 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg transition-colors duration-200 ${
+        {/* Icon Container (macOS-style dock magnification via GPU CSS transform) */}
+        <span
+          style={{
+            transform: prefersReducedMotion
+              ? 'scale(1)'
+              : clicked
+              ? 'scale(0.9)'
+              : collapsed
+              ? `scale(${dockScale})`
+              : hovered && !isActive
+              ? 'scale(1.08)'
+              : `scale(${dockScale})`,
+            transition: 'transform 180ms cubic-bezier(0.22, 1, 0.36, 1)',
+          }}
+          className={`relative z-10 flex h-8 w-8 shrink-0 items-center justify-center rounded-full will-change-transform transition-colors duration-200 ${
             isActive
-              ? 'bg-white/15 text-white'
-              : 'bg-[#F2EFE8] text-[#171815]/75 group-hover:bg-white group-hover:text-[#171815]'
+              ? 'bg-[#1D1D1F] text-white shadow-[0_2px_8px_rgba(29,29,31,0.18)]'
+              : 'bg-white/55 text-[#1D1D1F]/70 group-hover:bg-white group-hover:text-[#1D1D1F]'
           }`}
         >
           <AnimatedNavigationIcon
@@ -141,9 +167,9 @@ export const NavigationItem: React.FC<NavigationItemProps> = ({
             hovered={hovered}
             active={isActive}
             clicked={clicked}
-            size={17}
+            size={16}
           />
-        </motion.span>
+        </span>
 
         {/* Label & Badge */}
         {!collapsed && (
@@ -151,14 +177,14 @@ export const NavigationItem: React.FC<NavigationItemProps> = ({
             initial={{ opacity: 0, x: -6 }}
             animate={{ opacity: 1, x: 0 }}
             exit={{ opacity: 0, x: -6 }}
-            transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
-            className="relative z-10 flex min-w-0 flex-1 items-center justify-between gap-2"
+            transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
+            className="relative z-10 flex min-w-0 flex-1 items-center justify-between gap-2 pr-1"
           >
             <span
               className={`truncate text-[13px] transition-colors duration-200 ${
                 isActive
-                  ? 'font-medium text-white'
-                  : 'font-medium text-[#77766F] group-hover:text-[#171815]'
+                  ? 'font-semibold text-[#1D1D1F]'
+                  : 'font-medium text-[#6E6E73] group-hover:text-[#1D1D1F]'
               }`}
             >
               {item.label}
@@ -175,12 +201,12 @@ export const NavigationItem: React.FC<NavigationItemProps> = ({
                 transition={
                   item.badge === 'Live'
                     ? { duration: 2.2, repeat: Infinity }
-                    : { duration: 0.3, ease: [0.22, 1, 0.36, 1] }
+                    : { duration: 0.28, ease: [0.22, 1, 0.36, 1] }
                 }
-                className={`shrink-0 rounded-full px-2 py-0.5 text-[10px] font-medium ${
+                className={`shrink-0 rounded-full px-2 py-0.5 text-[10px] font-semibold ${
                   isActive
-                    ? 'bg-[#D5F078] text-[#171815]'
-                    : 'bg-[#DCE8D5] text-[#171815]'
+                    ? 'bg-[#1D1D1F] text-white'
+                    : 'bg-[#E3ECE0] text-[#1D1D1F]'
                 }`}
               >
                 {item.badge}
@@ -197,6 +223,6 @@ export const NavigationItem: React.FC<NavigationItemProps> = ({
           tagline={item.tagline}
         />
       )}
-    </motion.div>
+    </div>
   );
 };

@@ -27,7 +27,7 @@ export const SECTION_INTROS: Record<SectionIntroVisualId, SectionIntroConfig> = 
     eyebrow: 'YOUR SPACE. YOUR PACE.',
     title: 'Connect on your terms.',
     description:
-      'A space to explore the InteractUp community, discover opportunities and grow beyond your limits.',
+      'Explore the InteractUp community, find active opportunities, and build skills at your own pace.',
     surfaceGradient:
       'radial-gradient(70% 65% at 85% 20%, rgba(233, 224, 255, 0.85) 0%, transparent 70%), radial-gradient(60% 60% at 15% 88%, rgba(244, 213, 194, 0.72) 0%, transparent 70%), linear-gradient(180deg, #FAF8F4 0%, #F4EFE7 100%)',
     accentColor: '#7957E8',
@@ -35,10 +35,10 @@ export const SECTION_INTROS: Record<SectionIntroVisualId, SectionIntroConfig> = 
   },
   immersion: {
     sectionId: 'immersion',
-    eyebrow: 'LEARN BY EXPERIENCING.',
-    title: 'Step into a world of possibilities.',
+    eyebrow: 'LEARN BY DOING.',
+    title: 'Hands-on studios and workshops.',
     description:
-      'Explore hands-on learning studios, interactive experiences, AI experiments and collaborative workshops.',
+      'Join practical learning studios, AI experiments, and collaborative workshops with peer cohorts.',
     surfaceGradient:
       'radial-gradient(70% 65% at 82% 24%, rgba(233, 224, 255, 0.9) 0%, transparent 70%), radial-gradient(55% 55% at 18% 85%, rgba(220, 232, 213, 0.75) 0%, transparent 70%), linear-gradient(180deg, #FAF8F4 0%, #F1EDF8 100%)',
     accentColor: '#7957E8',
@@ -68,10 +68,10 @@ export const SECTION_INTROS: Record<SectionIntroVisualId, SectionIntroConfig> = 
   },
   'streak-arena': {
     sectionId: 'streak-arena',
-    eyebrow: 'CONSISTENCY IS POWER.',
-    title: 'Build habits. Break limits.',
+    eyebrow: 'STAY CONSISTENT.',
+    title: 'Build steady daily habits.',
     description:
-      'Challenge yourself, maintain your streaks and turn everyday consistency into meaningful progress.',
+      'Track your check-ins, keep your streak going, and turn small daily efforts into steady progress.',
     surfaceGradient:
       'radial-gradient(70% 65% at 84% 22%, rgba(213, 240, 120, 0.52) 0%, transparent 70%), radial-gradient(55% 55% at 18% 85%, rgba(220, 232, 213, 0.8) 0%, transparent 70%), linear-gradient(180deg, #FAF8F4 0%, #F0F3E8 100%)',
     accentColor: '#3FB874',

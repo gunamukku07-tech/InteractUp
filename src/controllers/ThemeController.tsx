@@ -1,12 +1,13 @@
 import React, { createContext, useCallback, useContext, useEffect } from 'react';
 
-export type PastelThemeMode = 'pastel';
+export type ThemeMode = 'light';
 
 interface ThemeContextValue {
-  theme: PastelThemeMode;
+  theme: ThemeMode;
+  isDark: boolean;
   isBreeze: boolean;
   toggleTheme: () => void;
-  setTheme: (theme: PastelThemeMode) => void;
+  setTheme: (theme: ThemeMode) => void;
 }
 
 const ThemeContext = createContext<ThemeContextValue | null>(null);
@@ -15,10 +16,13 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({
   children,
 }) => {
   useEffect(() => {
-    document.documentElement.setAttribute('data-theme', 'pastel');
-    document.documentElement.classList.remove('dark');
+    const root = document.documentElement;
+    root.setAttribute('data-theme', 'light');
+    root.classList.remove('dark');
     try {
-      localStorage.removeItem('interactup_theme_mode_v1');
+      window.localStorage.removeItem('interactup_theme_mode_v1');
+      window.localStorage.removeItem('interactup_theme_mode_v2');
+      window.localStorage.removeItem('interactup_theme_v3');
     } catch {
       // Ignore storage errors
     }
@@ -30,7 +34,8 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({
   return (
     <ThemeContext.Provider
       value={{
-        theme: 'pastel',
+        theme: 'light',
+        isDark: false,
         isBreeze: false,
         toggleTheme,
         setTheme,
