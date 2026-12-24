@@ -385,7 +385,7 @@ export const HeroOrbitalScene: React.FC<HeroOrbitalSceneProps> = ({
       }}
       whileTap={{ scale: 0.985 }}
       aria-label="Interactive 3D Nexus sculpture — drag to orbit or click to pulse"
-      className="group relative flex h-[250px] w-full select-none items-center justify-center overflow-hidden rounded-[28px] border border-white/80 bg-gradient-to-br from-[#FFFFFF] via-[#FFF8F5] to-[#F5F0FF] shadow-[inset_0_2px_18px_rgba(144,117,232,0.06)] transition-colors hover:border-[var(--border-active)]"
+      className="group relative flex h-[230px] w-full max-w-full touch-pan-y select-none items-center justify-center overflow-hidden rounded-[28px] border border-white/80 bg-gradient-to-br from-[#FFFFFF] via-[#FFF8F5] to-[#F5F0FF] shadow-[inset_0_2px_18px_rgba(144,117,232,0.06)] transition-colors hover:border-[var(--border-active)] sm:h-[250px]"
     >
       {pulsed && (
         <motion.span

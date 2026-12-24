@@ -51,40 +51,40 @@ export function extractYouTubeId(input: string): string | null {
 }
 
 export const LIVE_EXPERIENCE_ITEMS: LiveGalleryItem[] = [
-  // ── Reels & Clips (Video Cards) ───────────────────────────────────────────
+  // ── Reels & Clips (Video Cards — Tech & Speaking) ─────────────────────────
   {
-    id: 'mock-press-samay-raina',
+    id: 'tech-showcase-ai-builders',
     kind: 'video',
     category: 'Reels & Clips',
-    title: 'Mock Press: Samay Raina Simulation',
+    title: 'Tech Showcase: AI Product Demos',
     description:
-      'A highly entertaining mock press session demonstrating confident humor, body language, and spontaneous speech skills.',
-    speakerOrHost: 'InteractUp Mock Press Arena',
+      'Student-built AI prototypes and hackathon demos showing rapid iteration, problem framing, and practical engineering.',
+    speakerOrHost: 'InteractUp Tech & Immersion Track',
     highlights: [
-      'Spontaneous cross-examination under live audience pressure',
-      'Sharp comedic timing paired with composed stage posture',
-      'Rapid-fire Q&A rounds led by student press correspondents',
+      'End-to-end student AI prototypes demonstrated live',
+      'Practical evaluation loops and usability testing notes',
+      'Rapid technical Q&A with mentors and peer builders',
     ],
     accent: 'primary',
-    youtubeId: 'LhpZJwUboeI',
-    youtubeSearchQuery: 'InteractUp Mock Press Samay Raina Simulation',
+    youtubeId: 'agVyB4HJGPw',
+    youtubeSearchQuery: 'student AI hackathon product demo showcase',
   },
   {
-    id: 'mock-press-rahul-gandhi',
+    id: 'tech-workshop-system-design',
     kind: 'video',
     category: 'Reels & Clips',
-    title: 'Mock Press: Rahul Gandhi Simulation',
+    title: 'Tech Workshop: Web & System Design',
     description:
-      'An incredible mock press event where student builders roleplay press conferences under extreme cross-examination.',
-    speakerOrHost: 'InteractUp Mock Press Arena',
+      'A practical technical session walking through modern frontend architecture, interactive UI workflows, and scalable system basics.',
+    speakerOrHost: 'InteractUp Engineering & Design Circle',
     highlights: [
-      '5-minute timed press conference simulation with live jury',
-      'Structured policy defense and calm rebuttal delivery',
-      'Peer feedback on clarity, tone, and body language',
+      'Breaking ambiguous product briefs into clean system diagrams',
+      'Hands-on modern web architecture and performance habits',
+      'Live peer code and architecture critique',
     ],
     accent: 'secondary',
-    youtubeId: 'kiVjbncsUpI',
-    youtubeSearchQuery: 'InteractUp Mock Press Rahul Gandhi Simulation',
+    youtubeId: '2qtgegNSUoE',
+    youtubeSearchQuery: 'web development system design workshop for students',
   },
   {
     id: 'reel-jam-speaking-clash',
@@ -92,7 +92,7 @@ export const LIVE_EXPERIENCE_ITEMS: LiveGalleryItem[] = [
     category: 'Reels & Clips',
     title: 'Reel: JAM 2.0 Speaking Clash',
     description:
-      'High-energy visual recap of student builders crushing stage anxiety in 60-second impromptu games.',
+      'Recap of student participants building speaking confidence through 60-second impromptu rounds.',
     speakerOrHost: 'JAM 2.0 National Chapter',
     highlights: [
       '60-second uninterrupted speaking rounds with zero hesitation',
@@ -242,7 +242,7 @@ export const LIVE_EXPERIENCE_ITEMS: LiveGalleryItem[] = [
     category: 'Debates & Battles',
     title: 'Intense Speaking Battle',
     description:
-      'A high-energy impromptu debating tournament designed to help students eliminate speaking anxiety.',
+      'An impromptu debating tournament designed to help students build speaking confidence through live rounds.',
     speakerOrHost: 'Debate • Turncoat • JAM • Mock Press',
     highlights: [
       'Formal two-side argumentative battle on a live motion',
@@ -290,7 +290,7 @@ export const LIVE_EXPERIENCE_ITEMS: LiveGalleryItem[] = [
     category: 'Debates & Battles',
     title: 'Turncoat Debate Challenge',
     description:
-      'Impromptu turncoat round practice to boost mental agility and conquer stage fear in 3 days.',
+      'Impromptu turncoat round practice to sharpen quick thinking and build stage confidence over 3 days.',
     speakerOrHost: 'Speak For & Against the Same Topic',
     highlights: [
       'Rapid perspective-switching on command mid-speech',

@@ -50,7 +50,7 @@ export const ACTIVE_COMPETITIONS: ActiveCompetitionItem[] = [
     shortSummary:
       'An experiential entrepreneurship competition designed for aspiring founders to build a scalable venture in the social experiences industry.',
     fullDetails:
-      "Social Experiences Brand Be a Co-Founder: Build India's Next Social Experiences Brand is an experiential entrepreneurship competition by InteractUp, designed for aspiring entrepreneurs who want to move beyond business ideas and build a real, scalable venture in the social experiences industry. Participants will work on identifying market opportunities, developing innovative concepts, designing business models, planning operations, building customer acquisition strategies and solving real-world business challenges.",
+      "Be a Co-Founder: Build India's Next Social Experiences Brand is an experiential entrepreneurship competition by InteractUp, designed for aspiring entrepreneurs who want to move beyond business ideas and build a real, scalable venture in the social experiences industry. Participants will work on identifying market opportunities, developing innovative concepts, designing business models, planning operations, building customer acquisition strategies, and solving real-world business challenges.",
     routePath: '/startup-launch',
   },
   {
@@ -146,22 +146,22 @@ export const IMPACT_PILLARS = [
   {
     title: 'Fearless Impromptu Expression',
     description:
-      'We throw away rehearsed scripts. Members practice spontaneous 2-minute table topics with instant, loving feedback, making fear on stage vanish forever.',
+      'Instead of rehearsed scripts, members practice spontaneous 2-minute topics with constructive feedback to build lasting stage confidence.',
   },
   {
     title: 'Non-Transactional Fellowship',
     description:
-      'No corporate pretenses or resume bragging. First-year undergrads connect as genuine peers with top-tier MBA scholars and startup builders.',
+      'No formal hierarchy or networking pressure. First-year undergraduates connect as equals with MBA scholars and startup builders.',
   },
   {
     title: 'Placement & Corporate Edge',
     description:
-      'Members master spontaneous case studies, unstructured group discussions, and high-pressure interview storytelling that wins dream placements.',
+      'Members practice spontaneous case studies, unstructured group discussions, and interview storytelling to prepare for campus placements.',
   },
   {
     title: 'Mental Wellness & Sanctuary',
     description:
-      'Academic burnout and social isolation are real. Our weekly curated wellness mixers offer an empathetic space to de-stress and be heard.',
+      'Academic stress and isolation are real. Our weekly wellness mixers offer a supportive space to unwind, talk openly, and connect.',
   },
 ];
 
@@ -282,7 +282,7 @@ export const ECOSYSTEM_CARDS: EcosystemCardItem[] = [
     badge: 'Soft & Interpersonal Skills',
     title: 'Fluency & Weekend Sessions',
     description:
-      'Weekly certified fluency batches, impromptu debates, and interpersonal skill circles designed to eliminate stage fear—100% free.',
+      'Weekly certified fluency batches, impromptu debates, and interpersonal skill circles built to help students overcome stage fear—100% free.',
     category: 'Soft Skills & Stage',
     accent: 'blue',
     routePath: '/speak-booth',
@@ -312,7 +312,7 @@ export const ECOSYSTEM_CARDS: EcosystemCardItem[] = [
     badge: 'Leaders & Founders',
     title: 'InspireTalk (Leadership)',
     description:
-      'Exclusive speaker sessions where industry leaders, VPs, and founders share candid execution playbooks and career lessons.',
+      'Curated speaker sessions where industry leaders, VPs, and founders share candid execution lessons and career advice.',
     category: 'Hard Skills & Careers',
     accent: 'blue',
     routePath: '/event-gallery',
@@ -362,7 +362,7 @@ export const ECOSYSTEM_CARDS: EcosystemCardItem[] = [
     badge: 'Friendships & Wellbeing',
     title: 'Connect Circle',
     description:
-      'Warm, supportive peer circles where strangers become real friends—helping members beat stress, isolation, and loneliness.',
+      'Supportive peer circles where students build genuine friendships and find steady company through stressful academic seasons.',
     category: 'Wellness & Global',
     accent: 'secondary',
     routePath: '/circle-matches',

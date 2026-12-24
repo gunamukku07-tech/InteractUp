@@ -25,15 +25,15 @@ export const TopBar: React.FC<TopBarProps> = ({
     ) ?? NAV_DESTINATIONS[0];
 
   return (
-    <header className="sticky top-0 z-20 hidden items-center justify-between gap-4 border-b border-[rgba(23,24,21,0.10)] bg-[#FAF8F4]/96 px-8 py-3.5 md:flex">
+    <header className="glass-nav sticky top-0 z-20 hidden items-center justify-between gap-4 border-b border-[var(--border-subtle)] px-8 py-3 md:flex">
       {/* Left Brand + Breadcrumb */}
       <div className="inline-flex items-center gap-2.5">
-        <span className="h-2.5 w-2.5 rounded-full bg-[#171815]" />
-        <span className="font-display text-[15px] font-semibold tracking-[-0.02em] text-[#171815]">
+        <span className="h-2.5 w-2.5 rounded-full bg-[var(--accent-dot,var(--text-primary))]" />
+        <span className="font-display text-[15px] font-semibold tracking-[-0.02em] text-[var(--text-primary)]">
           interactup
         </span>
-        <span className="text-xs text-[#77766F]">/</span>
-        <span className="text-xs font-medium text-[#77766F]">{current.label}</span>
+        <span className="text-xs text-[var(--text-secondary)]">/</span>
+        <span className="text-xs font-medium text-[var(--text-secondary)]">{current.label}</span>
       </div>
 
       {/* Right Controls */}
@@ -47,7 +47,7 @@ export const TopBar: React.FC<TopBarProps> = ({
             onOpenLogin();
           }}
           aria-label="Member profile"
-          className="inline-flex items-center gap-2 rounded-lg border-[1.4px] border-[#171815] bg-transparent px-3 py-1.5 text-xs font-medium text-[#171815] transition-colors duration-200 hover:bg-[#171815] hover:text-[#FAF8F4]"
+          className="inline-flex h-8 items-center gap-2 rounded-full border border-[var(--border-strong)] bg-transparent px-3.5 text-xs font-medium text-[var(--text-primary)] transition-colors duration-200 hover:bg-[var(--text-primary)] hover:text-[var(--bg-main)]"
         >
           <User className="h-3.5 w-3.5" />
           <span>{teamName ?? 'Team Login'}</span>

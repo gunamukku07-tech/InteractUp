@@ -89,6 +89,7 @@ const AppShell: React.FC = () => {
     if (prevPathRef.current !== location.pathname) {
       prevPathRef.current = location.pathname;
       mainRef.current?.scrollTo({ top: 0, behavior: 'auto' });
+      window.scrollTo({ top: 0, behavior: 'auto' });
 
       if (!visitedSectionsRef.current.has(dest.id)) {
         visitedSectionsRef.current.add(dest.id);
@@ -125,7 +126,7 @@ const AppShell: React.FC = () => {
   return (
     <div
       ref={stageRef}
-      className="pastel-canvas-bg relative flex min-h-screen w-full flex-col overflow-x-hidden md:h-screen md:flex-row md:overflow-hidden"
+      className="pastel-canvas-bg relative flex min-h-dvh w-full flex-col overflow-x-clip md:h-dvh md:flex-row md:overflow-hidden"
     >
       <AmbientMotionField />
       <CrackOpenIntro onReady={handleLoaderReady} />
@@ -136,6 +137,10 @@ const AppShell: React.FC = () => {
         collapsed={sidebarCollapsed}
         onToggleCollapse={() => setSidebarCollapsed((prev) => !prev)}
         onOpenLogin={() => setLoginOpen(true)}
+        onOpenSearch={() => {
+          playSound('modalOpen');
+          setSearchOpen(true);
+        }}
         teamName={teamName}
       />
 
@@ -145,12 +150,11 @@ const AppShell: React.FC = () => {
         teamName={teamName}
       />
 
-      {/* Independent Page Content Viewport */}
-      <div className="relative flex-1 overflow-hidden">
+      {/* Independent Page Content Viewport (native document scroll on mobile, scoped scroll on desktop) */}
+      <div className="relative min-w-0 flex-1 md:overflow-hidden">
         <main
           ref={mainRef}
-          style={{ transform: 'translateZ(0)' }}
-          className="relative z-10 h-full w-full overflow-y-auto overflow-x-hidden overscroll-contain"
+          className="relative z-10 w-full overflow-x-clip md:h-full md:overflow-y-auto"
         >
           <ScrollProgressBar containerRef={mainRef} />
           <TopBar

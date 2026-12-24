@@ -17,6 +17,7 @@ import {
 } from '../config/externalLinks';
 import { useSound } from '../controllers/SoundController';
 import { ThreeSceneVisual } from '../components/ThreeSceneVisual';
+import { JournalDepthCarousel } from '../components/book/JournalDepthCarousel';
 
 const ImmersionRobotScene = lazy(() =>
   import('../components/three/ImmersionRobotScene').then((m) => ({
@@ -86,14 +87,10 @@ import { ChecklistAchievementOverlay } from '../components/ChecklistAchievementO
 import { SendButtonRocketLaunch } from '../components/SendButtonRocketLaunch';
 import { useBookReader } from '../components/book/BookReaderProvider';
 import { useVortexRedirect } from '../controllers/VortexRedirectController';
-import {
-  CardEditorialIllustration,
-  CardEyesMotif,
-} from '../components/book/CardEditorialArt';
 import { CentralizedApplicationPortal } from '../components/CentralizedApplicationPortal';
+import { PartnershipBriefSection } from '../components/PartnershipBriefSection';
 import { AnimatedNavigationIcon } from '../components/icons/AnimatedNavigationIcon';
 import { AnimatedActionIcon } from '../components/icons/AnimatedActionIcon';
-import { InteractiveCard } from '../components/motion/InteractiveCard';
 import { MotionButton } from '../components/motion/MotionButton';
 import { AnimatedCounter } from '../components/motion/AnimatedCounter';
 import { ScrollReveal } from '../components/motion/ScrollReveal';
@@ -161,6 +158,56 @@ export const DestinationPlaceholder: React.FC<DestinationPlaceholderProps> = ({
   const [noteStatus, setNoteStatus] = useState<'idle' | 'error' | 'sent'>('idle');
   const [rocketLaunchKey, setRocketLaunchKey] = useState(0);
   const [proposalModalOpen, setProposalModalOpen] = useState(false);
+  const [immersionHeaderVisible, setImmersionHeaderVisible] = useState(true);
+  const immersionNavRef = useRef<HTMLElement | null>(null);
+
+  useEffect(() => {
+    if (destination.id !== 'immersion') {
+      setImmersionHeaderVisible(true);
+      return;
+    }
+
+    const scrollContainer =
+      (immersionNavRef.current?.closest('main') as HTMLElement | null) ??
+      document.querySelector('main');
+
+    const getScrollY = () => {
+      if (scrollContainer && window.innerWidth >= 768) {
+        return scrollContainer.scrollTop;
+      }
+      return window.scrollY;
+    };
+
+    let lastY = getScrollY();
+    let ticking = false;
+
+    const handleScroll = () => {
+      if (ticking) return;
+      ticking = true;
+      window.requestAnimationFrame(() => {
+        const currentY = getScrollY();
+        const delta = currentY - lastY;
+
+        if (currentY < 72) {
+          setImmersionHeaderVisible(true);
+        } else if (delta > 12) {
+          setImmersionHeaderVisible(false);
+        } else if (delta < -12) {
+          setImmersionHeaderVisible(true);
+        }
+
+        lastY = currentY;
+        ticking = false;
+      });
+    };
+
+    scrollContainer?.addEventListener('scroll', handleScroll, { passive: true });
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    return () => {
+      scrollContainer?.removeEventListener('scroll', handleScroll);
+      window.removeEventListener('scroll', handleScroll);
+    };
+  }, [destination.id]);
   const [isLaunching, setIsLaunching] = useState(false);
   const launchTimersRef = useRef<number[]>([]);
 
@@ -385,11 +432,19 @@ export const DestinationPlaceholder: React.FC<DestinationPlaceholderProps> = ({
       )}
     </motion.div>
 
-      {/* Apple-style Liquid Glass Immersion Labs Section Header */}
+      {/* Apple-style Liquid Glass Immersion Labs Section Header (Hide on scroll down, reveal on scroll up) */}
       {destination.id === 'immersion' && (
-        <nav
+        <motion.nav
+          ref={immersionNavRef}
           aria-label="Immersion Labs sections"
-          className="sticky top-2 z-20 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-white/85 bg-[#FAF8F4]/96 px-4 py-2.5 shadow-[0_10px_34px_rgba(23,24,21,0.08),inset_0_1px_0_rgba(255,255,255,0.9)] md:top-16 sm:px-5"
+          initial={false}
+          animate={{
+            y: immersionHeaderVisible ? 0 : -112,
+            opacity: immersionHeaderVisible ? 1 : 0,
+          }}
+          transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+          style={{ pointerEvents: immersionHeaderVisible ? 'auto' : 'none' }}
+          className="glass-nav sticky top-2 z-20 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-white/85 px-4 py-2.5 shadow-[0_10px_34px_rgba(23,24,21,0.08),inset_0_1px_0_rgba(255,255,255,0.9)] md:top-16 sm:px-5"
         >
           <div className="flex items-center gap-2.5">
             <span className="flex h-7 w-7 items-center justify-center rounded-lg border border-white/90 bg-white/85 shadow-2xs">
@@ -440,7 +495,7 @@ export const DestinationPlaceholder: React.FC<DestinationPlaceholderProps> = ({
           >
             Request Proposal
           </button>
-        </nav>
+        </motion.nav>
       )}
 
       {/* Speaker Booth gets its dedicated simulated waveform studio; all other sections get tailored pastel hero + interactive 3D */}
@@ -644,95 +699,31 @@ export const DestinationPlaceholder: React.FC<DestinationPlaceholderProps> = ({
       )}
     </motion.div>
 
-      {/* Distinctive Route Layout Archetypes */}
-      <AnimatePresence mode="popLayout">
+      {/* Journal / Book Depth Carousel (preserves original covers, content & 3D reader) */}
+      <AnimatePresence mode="wait">
         <motion.div
-          key={`${destination.id}-${activeTabIdx}-${content.layout}`}
+          key={`${destination.id}-${activeTabIdx}-depth-carousel`}
           initial={{ opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, y: -8 }}
           transition={{ duration: 0.28 }}
-          className={
-            content.layout === 'timeline'
-              ? 'space-y-4'
-              : content.layout === 'bento'
-              ? 'grid gap-5 lg:grid-cols-[1.35fr_1fr]'
-              : content.layout === 'editorial'
-              ? 'grid gap-5 md:grid-cols-2'
-              : 'grid gap-5 sm:grid-cols-2 lg:grid-cols-3'
-          }
+          className="py-2"
         >
-          {visibleCards.map((card, idx) => {
-            const cardBg = CARD_PASTEL_BG[card.accent];
-            const isLeadCard =
-              (content.layout === 'bento' || content.layout === 'editorial') &&
-              idx === 0 &&
-              visibleCards.length > 2;
-
-            return (
-              <InteractiveCard
-                key={card.title}
-                onClick={(e) => openBook(destination.id, card, e.currentTarget)}
-                className={`group cursor-pointer rounded-[26px] border p-6 shadow-[0_8px_24px_rgba(23,24,21,0.06)] ${cardBg} ${
-                  isLeadCard && content.layout === 'editorial' ? 'md:col-span-2' : ''
-                }`}
-              >
-                <div className="flex h-full flex-col justify-between gap-5">
-                  {/* Top Row: Editorial Line-Art Illustration + Minimal Eyes */}
-                  <div className="flex items-start justify-between gap-3">
-                    <div className="transition-transform duration-300 group-hover:scale-105">
-                      <CardEditorialIllustration
-                        title={card.title}
-                        variant={card.accent}
-                      />
-                    </div>
-                    <CardEyesMotif />
-                  </div>
-
-                  {/* Middle: Outlined Category Pill, Editorial Title & Subtitle */}
-                  <div>
-                    <span className="inline-flex items-center rounded-full border border-[#171815]/55 px-3 py-0.5 text-[11px] font-semibold text-[#171815]">
-                      {card.tag}
-                    </span>
-
-                    <h2
-                      className={`mt-3 font-display font-medium italic tracking-[-0.02em] text-[#171815] ${
-                        isLeadCard ? 'text-2xl' : 'text-xl'
-                      }`}
-                    >
-                      {card.title}
-                    </h2>
-                    <p className="mt-1.5 text-xs leading-[1.6] text-[#171815]/80">
-                      {card.subtitle}
-                    </p>
-                  </div>
-
-                  {/* Bottom: Dark Pill CTA with White Circular Arrow */}
-                  <div className="flex items-center justify-between pt-1">
-                    <span className="inline-flex items-center gap-2.5 rounded-full bg-[#171815] py-1.5 pl-1.5 pr-4 text-xs font-medium text-white transition-transform duration-300 group-hover:translate-x-0.5">
-                      <span className="flex h-6 w-6 items-center justify-center rounded-full bg-white text-[#171815]">
-                        <AnimatedActionIcon kind="arrow" size={12} />
-                      </span>
-                      <span>Open Journal</span>
-                    </span>
-                    <span className="font-mono-tech text-[11px] font-medium text-[#171815]/65">
-                      {card.meta}
-                    </span>
-                  </div>
-                </div>
-              </InteractiveCard>
-            );
-          })}
-          {/* Tailored Institutional Proposal Form Modal */}
-      {proposalModalOpen && (
-        <Suspense fallback={null}>
-          <ProposalRequestModal
-            open={proposalModalOpen}
-            onClose={() => setProposalModalOpen(false)}
+          <JournalDepthCarousel
+            cards={visibleCards}
+            cardPastelBg={CARD_PASTEL_BG}
+            onOpenCard={(card, el) => openBook(destination.id, card, el)}
+            sectionKey={`${destination.id}-${activeTabIdx}`}
           />
-        </Suspense>
-      )}
-    </motion.div>
+          {proposalModalOpen && (
+            <Suspense fallback={null}>
+              <ProposalRequestModal
+                open={proposalModalOpen}
+                onClose={() => setProposalModalOpen(false)}
+              />
+            </Suspense>
+          )}
+        </motion.div>
       </AnimatePresence>
       </div>
       )}
@@ -1002,6 +993,14 @@ export const DestinationPlaceholder: React.FC<DestinationPlaceholderProps> = ({
           </div>
         </section>
       </ScrollReveal>
+
+      {/* Structured College & Brand Partnership Presentations */}
+      {destination.id === 'national-core-committee' && (
+        <PartnershipBriefSection variant="college" />
+      )}
+      {destination.id === 'impact-brand' && (
+        <PartnershipBriefSection variant="brand" />
+      )}
 
       {/* Reusable Section-End Centralized Application Portal */}
       <CentralizedApplicationPortal sectionId={destination.id} />

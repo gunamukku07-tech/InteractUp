@@ -16,7 +16,7 @@ const GUIDELINES = [
     id: 'cofounder',
     title: 'CO-FOUNDER MATCHMAKING:',
     detail:
-      'Interconnect with peers across engineering, medicine, law, design, and business who complement your operating qualities.',
+      'Connect with peers across engineering, medicine, law, design, and business who bring complementary skills.',
   },
   {
     id: 'pitching',
@@ -71,7 +71,7 @@ export const StartupLaunchpadSection: React.FC = () => {
           </h2>
 
           <p className="mt-2.5 text-xs leading-relaxed text-[#777386] sm:text-sm">
-            Turn theories into real execution. Co-create early-stage products and track operational checklists.
+            Turn ideas into working projects. Co-create early-stage products and track practical checklists.
           </p>
         </div>
 
@@ -89,7 +89,7 @@ export const StartupLaunchpadSection: React.FC = () => {
               </h3>
 
               <p className="mt-4 text-xs leading-relaxed text-[#55545D] sm:text-[13px]">
-                Our weekly peer checking session focuses on getting early feedback, resolving launch roadblocks, and building minimum viable products. Zero transactional card-swapping. Just peer ownership.
+                Our weekly peer check-in focuses on gathering early feedback, resolving launch roadblocks, and building minimum viable products—focused on honest progress rather than formal networking.
               </p>
 
               <div className="mt-5 space-y-2.5">

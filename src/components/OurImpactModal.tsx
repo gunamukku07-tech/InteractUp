@@ -187,7 +187,7 @@ export const OurImpactModal: React.FC<OurImpactModalProps> = ({ open, onClose })
                   Where Nervous Talkers Become National Leaders.
                 </h4>
                 <p className="mt-2 max-w-2xl text-xs leading-relaxed text-white/80 sm:text-sm">
-                  InteractUp was born with a singular mission: to eradicate stage anxiety, dismantle transactional networking, and build a peer-led sanctuary where college students, young MBAs, and aspiring professionals discover the power of their voice.
+                  InteractUp started with a practical goal: to help college students, MBA scholars, and young professionals overcome stage anxiety, move beyond transactional networking, and build confidence in a supportive peer-led community.
                 </p>
               </motion.div>
 
